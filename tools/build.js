@@ -3,4 +3,5 @@ import { readFileSync as rd, writeFileSync, mkdirSync } from 'node:fs';
 const js = ['config', 'questions', 'engine', 'daily', 'art', 'ui'].map(f => `// ---- ${f}.js\n` + rd(`src/${f}.js`, 'utf8').replace(/^import .*$/gm, '').replace(/^export \{.*\};?$/gm, '').replace(/^export /gm, '')).join('\n');
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/index.html', rd('src/index.template.html', 'utf8').replace('/*STYLE*/', () => rd('src/style.css', 'utf8')).replace('/*SCRIPT*/', () => js));
+writeFileSync('index.html', rd('dist/index.html'));   // GitHub Pages serves this copy from the repository root
 console.log('dist/index.html', (rd('dist/index.html').length / 1024).toFixed(0) + ' KB');
