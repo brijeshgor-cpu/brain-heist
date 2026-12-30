@@ -24,12 +24,12 @@ const act = m => { const r = db.run; if (!apply(r, m)) return false; if (r.daily
 
 // ---- shared leaderboard. It appears only when the score server answers, so the game works without it.
 const API = 'https://brain-heist-board.fc27-fpl.workers.dev/api/';
-let online = false, board = { tab: 'board', rows: null, err: '' }, note = '', code = '';
+let online = false, board = { from: 'daily', tab: 'board', rows: null, err: '' }, note = '', code = '';
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const call = async (path, body) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
   try { const r = await fetch(API + path, { signal: c.signal, ...(body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}) }); const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { told: true, status: r.status }); return j; } finally { clearTimeout(t); } };
 const sorry = e => e.told ? e.message : "Couldn't reach the leaderboard. Check your connection and try again.";
-const redraw = () => { if (['daily', 'board'].includes(view) || (view === 'run' && db.run?.daily && ['won', 'lost'].includes(db.run.phase))) render(1); };
+const redraw = () => { if (['home', 'daily', 'board'].includes(view) || (view === 'run' && db.run?.daily && ['won', 'lost'].includes(db.run.phase))) render(1); };
 async function sendScore(name) { const p = db.me.pend; if (!p || !online) return; note = 'Posting your score…'; redraw();
   try { const j = await call('score', { day: p.day, moves: p.moves, name, key: db.me.key }); db.me.nick = j.name; if (j.key) db.me.key = j.key; db.me.posted = { day: p.day, rank: j.rank, of: j.of, pts: j.pts, already: j.already }; db.me.pend = null; note = ''; SFX.power(); say.textContent = `Posted. You are number ${j.rank} of ${j.of} today.`; }
   catch (e) { note = sorry(e); if (e.status === 400 && /closed|checked/.test(e.message)) db.me.pend = null; } redraw(); }
@@ -66,7 +66,7 @@ const dailyLabel = () => { const { done, live } = dailyState(); return done ? `D
 const V = {
   home() { const r = db.run, m = db.me; return `<aside class="scene home">${vault(false)}</aside><main><h1 class="logo" tabindex="-1">Brain Heist</h1><p class="soft">Ten rooms, three lives, one vault. Knowledge is your weapon.</p>
     ${r ? btn('resume', `Continue: ${CONFIG.stages[r.stage].name}`) + btn('start', sure ? 'Tap again to give up this run' : 'Start a new heist', 'quiet') : btn('start', 'Start the heist')}
-    ${btn('daily', dailyLabel(), 'day')}
+    ${btn('daily', dailyLabel(), 'day')}${online ? btn('board', 'Leaderboard', 'quiet') : ''}
     <div class="facts"><div>Best score<b>${n(m.best)}</b></div><div>Heists won<b>${n(m.wins)} of ${n(m.runs)}</b></div><div>Best streak<b>${n(m.streak)}</b></div></div>
     <div class="row">${btn('how', 'How to play', 'quiet')}${btn('settings', 'Settings', 'quiet')}</div></main>`; },
 
@@ -78,7 +78,7 @@ const V = {
     ${online ? '' : '<p class="soft">Results are saved on this device. The shared leaderboard is not available right now.</p>'}</main>`; },
 
   board() { const T = [['board', 'Today'], ['week', 'Week'], ['month', 'Month'], ['alltime', 'All time']], sum = ['week', 'month'].includes(board.tab), me = db.me.nick.toLowerCase(), R = board.rows;
-    return `<main><div class="row">${btn('daily', 'Back', 'quiet')}</div><h1 class="big" tabindex="-1">Leaderboard</h1><div class="tabs">${T.map(([k, t]) => `<button data-a="tab" data-v="${k}" aria-pressed="${k === board.tab}">${t}</button>`).join('')}</div>
+    return `<main><div class="row">${btn(board.from, 'Back', 'quiet')}</div><h1 class="big" tabindex="-1">Leaderboard</h1><div class="tabs">${T.map(([k, t]) => `<button data-a="tab" data-v="${k}" aria-pressed="${k === board.tab}">${t}</button>`).join('')}</div>
     ${board.last && sum ? `<p>Last ${board.tab}'s champion: <b>${esc(board.last.name)}</b> with ${n(board.last.pts)}</p>` : ''}
     ${board.err ? `<p>${esc(board.err)}</p>${btn('tab', 'Try again', 'quiet', `data-v="${board.tab}"`)}` : !R ? '<p class="soft">Loading…</p>' : !R.length ? '<p>No scores yet. Play the Daily Heist to be first.</p>' : `<ol class="rank">${R.map(e => `<li class="${me && e.name.toLowerCase() === me ? 'me' : ''}"><b class="p">${+e.rank}</b><span>${esc(e.name)}${me && e.name.toLowerCase() === me ? ' (you)' : ''}<small>${sum ? `${plural(+e.played, 'day')}, best ${n(+e.best)}` : `${e.day ? esc(longDate(e.day)) + ', ' : ''}${+e.rooms === 10 ? 'cracked the vault' : plural(+e.rooms, 'room') + ' cleared'}`}</small></span><b class="num">${n(+e.pts)}</b></li>`).join('')}</ol>`}
     <details><summary>Your nickname on another device</summary>${db.me.key ? `<p>This device plays as <b>${esc(db.me.nick)}</b>. Get a code here, then enter it on the other device.</p>${code ? `<p class="num big">${esc(code)}</p><p class="soft">Works once, for 15 minutes.</p>` : btn('getcode', 'Get a code', 'quiet')}` : ''}<label for="linkc">Have a code from another device?</label><form id="linkf" class="row"><input id="linkc" maxlength="9" placeholder="ABCD-1234" autocapitalize="characters" autocomplete="off"><button class="btn">Link</button></form></details></main>`; },
@@ -188,7 +188,7 @@ const ACT = {
   daily() { ACT.home(); view = 'daily'; render(); },
   playday() { const d = ukDay(), st = dailyState(); if (st.done || st.gone) return render(); slot('daily'); if (db.run?.daily !== d) { db.run = dailyRun(d); db.me.dailyTry = d; } view = db.me.briefed || db.me.runs ? 'run' : 'brief'; db.me.briefed = true; SFX.stage(); render(); },
   post() { sendScore(db.me.nick); },
-  board() { if (view === 'run') ACT.home(); view = 'board'; board.tab = 'board'; code = ''; render(); loadBoard(); }, tab(v) { board.tab = v; loadBoard(); },
+  board() { board.from = view === 'home' ? 'home' : 'daily'; if (view === 'run') ACT.home(); view = 'board'; board.tab = 'board'; code = ''; render(); loadBoard(); }, tab(v) { board.tab = v; loadBoard(); },
   async getcode() { try { code = (await call('transfer', { key: db.me.key })).code; render(1); app.querySelector('details').open = true; } catch (e) { toast(sorry(e)); } },
   shareday() { const x = dailyState().done; copy(`Brain Heist Daily, ${longDate(x.day)}: ${n(x.score)} points\n${'█'.repeat(x.rooms)}${'░'.repeat(10 - x.rooms)} ${x.won ? 'cracked the Grand Vault' : plural(x.rooms, 'room') + ' cleared'}`); },
   how() { back = view; view = 'how'; render(); }, settings() { back = view; view = 'settings'; render(); }, back() { view = back; render(); },

@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.1, 30 December 2026
+Leaderboard server is live. Added a Leaderboard button to the front page.
 ## 0.5.0, 30 December 2026
 Shared daily leaderboard: nicknames without a login, Today, Week, Month and All time, link codes, scores checked by replaying the run. Appears once the server is deployed.
 ## 0.4.1, 30 December 2026
