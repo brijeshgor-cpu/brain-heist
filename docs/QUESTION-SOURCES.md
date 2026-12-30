@@ -1,7 +1,7 @@
 # Question sources
 
 ## Main bank: 300 questions
-Written by Claude (AI). Checked against independent sources on 30 December 2026: **40 of 300**. Those show their source on the answer screen and are listed in `CHECKED` in `src/questions.js`. The other 260 are still unverified. The checking started with claims most likely to be wrong, so the error rate below should not be read as typical.
+Written by Claude (AI). Checked against independent sources on 30 December 2026: **76 of 300**. Those show their source on the answer screen and are listed in `CHECKED` in `src/questions.js`. The other 224 are still unverified. The checking started with claims most likely to be wrong, so the error rate below should not be read as typical.
 
 ### Corrected
 | Question | Problem | Fix |
@@ -17,8 +17,10 @@ Written by Claude (AI). Checked against independent sources on 30 December 2026:
 
 Earth and Mars diameters now use NASA's figures.
 
+Round 2 changed one explanation (hard crack sugar: brittle to toffee, to match the source).
+
 ## News round: 26 questions
-Each has a source, link, report date and expiry date, taken from search results read on 30 December 2026. Expired questions drop out by themselves. Most expire on 31 March 2027; fast-moving stories expire earlier. The list does not update itself: edit `NEWS_RAW` to refresh it.
+Each has a source, link, report date and expiry date, taken from search results read on 30 December 2026. Expired questions drop out by themselves. Most expire on 31 March 2027; fast-moving stories expire earlier. A weekly scheduled task (Mondays, 05:59 UK) edits the list in the live page, not in this source. Before publishing from source, copy the live `NEWS_RAW` back here.
 
 ## Licences
 No external question set is used. Questions are original wording about facts, with links to sources. Before Phase 3, check commercial terms for Open Trivia Database, The Trivia API and Wikidata.

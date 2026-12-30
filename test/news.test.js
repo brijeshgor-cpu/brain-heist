@@ -17,4 +17,4 @@ test('an expired question is not drawn while fresh ones remain', () => {
   assert.ok(n > 5); });
 test('a drawn news question carries its source for the answer screen', () => {
   const s = runs({ today: '2026-12-30' }).find(hasNews); pickDoor(s, s.doors.findIndex(d => d.cat === 'news')); assert.ok(s.q.src && s.q.url && s.q.date); });
-test('source-checked questions carry their source', () => { const c = BANK.filter(q => q.src); assert.equal(c.length, 40); for (const q of c) assert.match(q.url, /^https:/); });
+test('source-checked questions carry their source', () => { const c = BANK.filter(q => q.src); assert.equal(c.length, 76); for (const q of c) assert.match(q.url, /^https:/); });

@@ -355,7 +355,7 @@ M|T|A Bakewell pudding is named after a town in Derbyshire.|The town of Bakewell
 M|F|Champagne can be made anywhere in France.|It must come from the Champagne region.
 M|T|Tomatoes are botanically a fruit.|They develop from the flower and contain the seeds.
 M|^|Bottle size|Standard wine bottle|75|Magnum|150|cl|A magnum holds two standard bottles.
-M|^|Boiling stage for sugar|Hard crack|150|Soft ball|115|°C, about|Soft ball makes fudge, hard crack makes brittle.
+M|^|Boiling stage for sugar|Hard crack|150|Soft ball|115|°C, about|Soft ball makes fudge, hard crack makes toffee.
 H|Which nut is used to make marzipan?|Almond|Hazelnut|Pistachio|Cashew|Marzipan is ground almonds and sugar.
 H|What type of food is a 'Maris Piper'?|Potato|Apple|Pear|Onion|It is one of Britain's most popular chipping varieties.
 H|Which country does the dish pho come from?|Vietnam|Cambodia|Malaysia|Philippines|It is a rice noodle soup, often eaten for breakfast.
@@ -496,7 +496,25 @@ const CHECKED = [
   ["Wikipedia, arts misconceptions", "https://en.wikipedia.org/wiki/List_of_common_misconceptions_about_arts_and_culture", ["Frankenstein is the name", "Which composer went on writing"]],
   ["National Geographic", "https://www.nationalgeographic.com/culture/article/sagrada-familia-barcelona-tower-complete", ["Which architect is most closely"]],
   ["Wikipedia, Best Picture", "https://en.wikipedia.org/wiki/Academy_Award_for_Best_Picture", ["Which film was the first to win"]],
-  ["Wikipedia, English monarchs", "https://en.wikipedia.org/wiki/List_of_English_monarchs", ["Henry VIII had six wives"]]];
+  ["Wikipedia, English monarchs", "https://en.wikipedia.org/wiki/List_of_English_monarchs", ["Henry VIII had six wives"]],
+  ["Wikipedia, The Big Read", "https://en.wikipedia.org/wiki/The_Big_Read", ["Which Brontë sister wrote", "Who wrote Nineteen Eighty-Four", "Who wrote Charlie and the", "Who wrote One Hundred Years"]],
+  ["Wikipedia, Western painting", "https://en.wikipedia.org/wiki/Western_painting", ["Who painted Las Meninas", "Whose ceiling did Michelangelo", "What is the painting technique"]],
+  ["Wikipedia, best-selling albums", "https://en.wikipedia.org/wiki/List_of_best-selling_albums", ["Year of release: Thriller", "Which band released the album Rumours"]],
+  ["Wikipedia, Nobel Prize in Physics", "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics", ["Which particle did James Chadwick"]],
+  ["Wikipedia, national capitals", "https://en.wikipedia.org/wiki/List_of_national_capitals", ["What is the capital of Australia", "What is the capital of Canada", "What is the capital of Kazakhstan", "What is the capital of the Maldives", "Ouagadougou is the capital"]],
+  ["Wikipedia, landlocked countries", "https://en.wikipedia.org/wiki/Landlocked_country", ["Which two countries in the world are doubly", "Which country is completely surrounded"]],
+  ["Wikipedia, largest animals", "https://en.wikipedia.org/wiki/Largest_and_heaviest_animals", ["What is the largest animal ever", "What is the largest living lizard"]],
+  ["Wikipedia, pasta", "https://en.wikipedia.org/wiki/List_of_pasta", ["Which pasta's name means"]],
+  ["Wikipedia, Academy Award records", "https://en.wikipedia.org/wiki/List_of_Academy_Award_records", ["Which actor played the Joker"]],
+  ["Wikipedia, Eurovision winners", "https://en.wikipedia.org/wiki/List_of_Eurovision_Song_Contest_winners", ["Which Swedish group won"]],
+  ["Wikipedia, Candy making", "https://en.wikipedia.org/wiki/Candy_making", ["Boiling stage for sugar"]],
+  ["Wikipedia, Snooker", "https://en.wikipedia.org/wiki/Snooker", ["A snooker table has eight", "What is the maximum break"]],
+  ["Wikipedia, Grand National", "https://en.wikipedia.org/wiki/Grand_National", ["Which horse won the Grand National"]],
+  ["Wikipedia, Apollo program", "https://en.wikipedia.org/wiki/Apollo_program", ["Who was the first person to walk on the Moon"]],
+  ["Wikipedia, mountain peaks", "https://en.wikipedia.org/wiki/List_of_mountain_peaks_by_prominence", ["Height of the mountain: Kilimanjaro"]],
+  ["Wikipedia, 100 metres at the Olympics", "https://en.wikipedia.org/wiki/100_metres_at_the_Olympics", ["Who won the men's 100 metres"]],
+  ["Wikipedia, English history timeline", "https://en.wikipedia.org/wiki/Timeline_of_English_history", ["Year it happened: Battle of Hastings", "Year it happened: Gunpowder Plot", "The Great Fire of London", "Which queen reigned over Britain", "Who was the English king at the Battle of Agincourt"]],
+  ["Wikipedia, Byzantine Empire", "https://en.wikipedia.org/wiki/Byzantine_Empire", ["Which city was the capital of the Byzantine", "Year it fell"]]];
 for (const [src, url, starts] of CHECKED) for (const t of starts) for (const q of BANK) if (q.text.startsWith(t)) Object.assign(q, { src, url });
 
 // News round. Same formats, then |source|link|date reported|last day to show it.

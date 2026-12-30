@@ -1,4 +1,6 @@
 # Changelog
+## 0.3.1, 30 December 2026
+Fact-check round 2: 36 more questions confirmed, 76 of 300 in total.
 ## 0.3.0, 30 December 2026
 News round: 26 dated questions with links and expiry dates, plus an on/off setting. First fact-check: 40 of 300 checked, 8 corrected. Sources shown on the answer screen.
 ## 0.2.0, 30 December 2026
