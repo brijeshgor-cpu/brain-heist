@@ -1,7 +1,7 @@
 # Question sources
 
 ## Main bank: 300 questions
-Written by Claude (AI). Checked against independent sources on 30 December 2026: **76 of 300**. Those show their source on the answer screen and are listed in `CHECKED` in `src/questions.js`. The other 224 are still unverified. The checking started with claims most likely to be wrong, so the error rate below should not be read as typical.
+Written by Claude (AI). Checked against independent sources on 30 December 2026: **154 of 300**. Those show their source on the answer screen and are listed in `CHECKED` in `src/questions.js`. The other 146 are still unverified. The checking started with claims most likely to be wrong, so the error rate below should not be read as typical.
 
 ### Corrected
 | Question | Problem | Fix |
@@ -18,6 +18,8 @@ Written by Claude (AI). Checked against independent sources on 30 December 2026:
 Earth and Mars diameters now use NASA's figures.
 
 Round 2 changed one explanation (hard crack sugar: brittle to toffee, to match the source).
+
+Round 3 reworded the hummingbird question (no source said it is the only bird that can fly backwards) and simplified the Anfield explanation (the source gives both 1891 and 1892 for Everton leaving).
 
 ## News round: 26 questions
 Each has a source, link, report date and expiry date, taken from search results read on 30 December 2026. Expired questions drop out by themselves. Most expire on 31 March 2027; fast-moving stories expire earlier. A weekly scheduled task (Mondays, 05:59 UK) edits the list in the live page, not in this source. Before publishing from source, copy the live `NEWS_RAW` back here.

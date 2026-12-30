@@ -1,4 +1,6 @@
 # Changelog
+## 0.4.1, 30 December 2026
+Fact-check round 3: 154 of 300 confirmed. Two questions reworded.
 ## 0.4.0, 30 December 2026
 Daily Heist: same heist for everyone each day, one attempt, daily streak, last seven results and a shareable score. No shared leaderboard yet.
 ## 0.3.1, 30 December 2026

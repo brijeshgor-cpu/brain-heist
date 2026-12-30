@@ -112,7 +112,7 @@ E|F|A snooker table has eight pockets.|It has six: four corners and two middles.
 E|^|Players on court or pitch, one team|Netball|7|Basketball|5|players|Both games were created in the 1890s.
 E|^|Points for the score|Rugby union try|5|Rugby union drop goal|3|points|A try was worth only three points until 1971.
 M|What is the maximum break in snooker without fouls?|147|155|180|170|It takes 15 reds, 15 blacks and all the colours.
-M|Which football club plays home matches at Anfield?|Liverpool|Everton|Leeds United|Newcastle United|Everton played at Anfield first, until 1892.
+M|Which football club plays home matches at Anfield?|Liverpool|Everton|Leeds United|Newcastle United|Everton were the first club to play there.
 M|Which city hosted the 2012 Summer Olympics?|London|Beijing|Rio de Janeiro|Athens|London was the first city to host the Games three times.
 M|In tennis, what is a score of 40–40 called?|Deuce|Love|Advantage|Rally|A player then needs two points in a row to win the game.
 M|T|A cricket over is six legal deliveries.|Eight-ball overs were used in Australia until the late 1970s.
@@ -238,7 +238,7 @@ E|^|Number of legs|Crab|10|Ant|6|legs|A crab's claws count as its first pair of 
 M|What is a group of lions called?|Pride|Pack|Herd|Troop|Lions are the most social of the big cats.
 M|Which is the tallest living type of tree?|Coast redwood|Giant sequoia|Douglas fir|Silver birch|The tallest are over 110 metres.
 M|Which animal's fingerprints look strikingly like a human's?|Koala|Sloth|Raccoon|Badger|They are hard to tell apart even under a microscope.
-M|What is the only bird that can fly backwards with ease?|Hummingbird|Kestrel|Swift|Robin|Its wings beat in a figure of eight.
+M|Which bird is known for hovering and flying backwards?|Hummingbird|Kestrel|Swift|Robin|Its wings beat in a figure of eight.
 M|T|Octopuses have three hearts.|Two serve the gills and one serves the rest of the body.
 M|F|Bulls are enraged by the colour red.|Cattle cannot see red well. They react to the moving cape.
 M|T|A male seahorse carries the babies.|The female places her eggs in his pouch.
@@ -371,7 +371,80 @@ const CHECKED = [
   ["Wikipedia, mountain peaks", "https://en.wikipedia.org/wiki/List_of_mountain_peaks_by_prominence", ["Height of the mountain: Kilimanjaro"]],
   ["Wikipedia, 100 metres at the Olympics", "https://en.wikipedia.org/wiki/100_metres_at_the_Olympics", ["Who won the men's 100 metres"]],
   ["Wikipedia, English history timeline", "https://en.wikipedia.org/wiki/Timeline_of_English_history", ["Year it happened: Battle of Hastings", "Year it happened: Gunpowder Plot", "The Great Fire of London", "Which queen reigned over Britain", "Who was the English king at the Battle of Agincourt"]],
-  ["Wikipedia, Byzantine Empire", "https://en.wikipedia.org/wiki/Byzantine_Empire", ["Which city was the capital of the Byzantine", "Year it fell"]]];
+  ["Wikipedia, Byzantine Empire", "https://en.wikipedia.org/wiki/Byzantine_Empire", ["Which city was the capital of the Byzantine", "Year it fell"]],
+  ["Wikipedia, Pacific Ocean", "https://en.wikipedia.org/wiki/Pacific_Ocean", ["Which is the largest ocean"]],
+  ["Wikipedia, River Thames", "https://en.wikipedia.org/wiki/River_Thames", ["Which river runs through central London"]],
+  ["Wikipedia, Sahara", "https://en.wikipedia.org/wiki/Sahara", ["Which desert covers much"]],
+  ["Wikipedia, Great Barrier Reef", "https://en.wikipedia.org/wiki/Great_Barrier_Reef", ["The Great Barrier Reef lies"]],
+  ["Wikipedia, List of countries and territories by number of land borders", "https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_number_of_land_borders", ["Land borders with other", "Brazil shares a border"]],
+  ["Wikipedia, Hispaniola", "https://en.wikipedia.org/wiki/Hispaniola", ["Which two countries share the island"]],
+  ["Wikipedia, Strait of Gibraltar", "https://en.wikipedia.org/wiki/Strait_of_Gibraltar", ["Which strait separates Spain"]],
+  ["Wikipedia, Istanbul", "https://en.wikipedia.org/wiki/Istanbul", ["Which city stands on both"]],
+  ["Wikipedia, Dead Sea", "https://en.wikipedia.org/wiki/Dead_Sea", ["The Dead Sea is part"]],
+  ["Wikipedia, Lake Titicaca", "https://en.wikipedia.org/wiki/Lake_Titicaca", ["Lake Titicaca lies"]],
+  ["Wikipedia, List of islands in the Mediterranean", "https://en.wikipedia.org/wiki/List_of_islands_in_the_Mediterranean", ["Which is the largest island in the Med"]],
+  ["Wikipedia, Petra", "https://en.wikipedia.org/wiki/Petra", ["The ancient city of Petra"]],
+  ["Wikipedia, Atacama Desert", "https://en.wikipedia.org/wiki/Atacama_Desert", ["In which country is the Atacama"]],
+  ["Wikipedia, Tigris", "https://en.wikipedia.org/wiki/Tigris", ["Which river flows through Baghdad"]],
+  ["Wikipedia, World War II", "https://en.wikipedia.org/wiki/World_War_II", ["In which year did the Second World War end"]],
+  ["Wikipedia, World War I", "https://en.wikipedia.org/wiki/World_War_I", ["Year it began: First World War", "Which treaty formally ended"]],
+  ["Wikipedia, French Revolution", "https://en.wikipedia.org/wiki/French_Revolution", ["Which prison was stormed"]],
+  ["Wikipedia, Berlin Wall", "https://en.wikipedia.org/wiki/Berlin_Wall", ["Which wall came down"]],
+  ["Wikipedia, George Washington", "https://en.wikipedia.org/wiki/George_Washington", ["Who was the first President"]],
+  ["Wikipedia, Titanic", "https://en.wikipedia.org/wiki/Titanic", ["Which ship sank on its maiden"]],
+  ["Wikipedia, Rosetta Stone", "https://en.wikipedia.org/wiki/Rosetta_Stone", ["The Rosetta Stone helped"]],
+  ["Wikipedia, Mount Vesuvius", "https://en.wikipedia.org/wiki/Mount_Vesuvius", ["Which volcano buried"]],
+  ["Wikipedia, Battle of Trafalgar", "https://en.wikipedia.org/wiki/Battle_of_Trafalgar", ["Nelson was killed"]],
+  ["Wikipedia, Battle of Waterloo", "https://en.wikipedia.org/wiki/Battle_of_Waterloo", ["Napoleon was finally defeated"]],
+  ["Wikipedia, Nicholas II", "https://en.wikipedia.org/wiki/Nicholas_II", ["Who was the last Tsar"]],
+  ["Wikipedia, Exhumation and reburial of Richard III of England", "https://en.wikipedia.org/wiki/Exhumation_and_reburial_of_Richard_III_of_England", ["Which English king was found"]],
+  ["Wikipedia, Machu Picchu", "https://en.wikipedia.org/wiki/Machu_Picchu", ["Which civilisation built"]],
+  ["Wikipedia, Cuban Missile Crisis", "https://en.wikipedia.org/wiki/Cuban_Missile_Crisis", ["Who led the Soviet Union"]],
+  ["Wikipedia, Thirty Years' War", "https://en.wikipedia.org/wiki/Thirty_Years%27_War", ["The Peace of Westphalia ended", "The Defenestration of 1618"]],
+  ["Wikipedia, Hannibal", "https://en.wikipedia.org/wiki/Hannibal", ["Which Carthaginian general"]],
+  ["Wikipedia, Kublai Khan", "https://en.wikipedia.org/wiki/Kublai_Khan", ["Which Mongol ruler"]],
+  ["Wikipedia, Margaret Thatcher", "https://en.wikipedia.org/wiki/Margaret_Thatcher", ["Who was the UK's first female"]],
+  ["Wikipedia, Cleopatra", "https://en.wikipedia.org/wiki/Cleopatra", ["Cleopatra lived closer"]],
+  ["Wikipedia, University of Oxford", "https://en.wikipedia.org/wiki/University_of_Oxford", ["Oxford University was teaching"]],
+  ["Wikipedia, Photosynthesis", "https://en.wikipedia.org/wiki/Photosynthesis", ["Which gas do plants take in"]],
+  ["Wikipedia, Speed of sound", "https://en.wikipedia.org/wiki/Speed_of_sound", ["Sound travels faster in water"]],
+  ["Wikipedia, Human skeleton", "https://en.wikipedia.org/wiki/Human_skeleton", ["Humans normally have 24 pairs"]],
+  ["Wikipedia, Diamond", "https://en.wikipedia.org/wiki/Diamond", ["What is the hardest natural mineral", "Diamonds are made of silicon"]],
+  ["Wikipedia, Mitochondrion", "https://en.wikipedia.org/wiki/Mitochondrion", ["Which part of the cell"]],
+  ["Wikipedia, Alexander Fleming", "https://en.wikipedia.org/wiki/Alexander_Fleming", ["Who discovered penicillin"]],
+  ["Wikipedia, Atmosphere of Earth", "https://en.wikipedia.org/wiki/Atmosphere_of_Earth", ["What is the most abundant gas"]],
+  ["Wikipedia, Venus flytrap", "https://en.wikipedia.org/wiki/Venus_flytrap", ["Venus fly traps get all"]],
+  ["Wikipedia, Ethanol", "https://en.wikipedia.org/wiki/Ethanol", ["Boiling point at sea level"]],
+  ["Wikipedia, Blood type", "https://en.wikipedia.org/wiki/Blood_type", ["Which blood type is known"]],
+  ["Wikipedia, Richter scale", "https://en.wikipedia.org/wiki/Richter_scale", ["What does the Richter scale"]],
+  ["Wikipedia, Vitamin D", "https://en.wikipedia.org/wiki/Vitamin_D", ["Which vitamin does skin make"]],
+  ["Wikipedia, Periodic table", "https://en.wikipedia.org/wiki/Periodic_table", ["Who published the first widely"]],
+  ["Wikipedia, Farad", "https://en.wikipedia.org/wiki/Farad", ["What is the SI unit of electrical"]],
+  ["Wikipedia, Uncertainty principle", "https://en.wikipedia.org/wiki/Uncertainty_principle", ["Who gave his name to the uncertainty"]],
+  ["Wikipedia, Absolute zero", "https://en.wikipedia.org/wiki/Absolute_zero", ["Absolute zero is roughly"]],
+  ["Wikipedia, Mars", "https://en.wikipedia.org/wiki/Mars", ["Which planet is known as the Red"]],
+  ["Wikipedia, Ada Lovelace", "https://en.wikipedia.org/wiki/Ada_Lovelace", ["Who is often called the first computer"]],
+  ["Wikipedia, Bluetooth", "https://en.wikipedia.org/wiki/Bluetooth", ["Bluetooth is named after"]],
+  ["Wikipedia, New Horizons", "https://en.wikipedia.org/wiki/New_Horizons", ["Which spacecraft flew past Pluto"]],
+  ["Wikipedia, Arthropod leg", "https://en.wikipedia.org/wiki/Arthropod_leg", ["How many legs does a spider"]],
+  ["Wikipedia, Fawlty Towers", "https://en.wikipedia.org/wiki/Fawlty_Towers", ["In Fawlty Towers, where"]],
+  ["Wikipedia, Citizen Kane", "https://en.wikipedia.org/wiki/Citizen_Kane", ["In Citizen Kane, what"]],
+  ["Wikipedia, Enigma Variations", "https://en.wikipedia.org/wiki/Enigma_Variations", ["Who composed the Enigma"]],
+  ["Wikipedia, Saffron", "https://en.wikipedia.org/wiki/Saffron", ["Which spice comes from"]],
+  ["Wikipedia, Champagne", "https://en.wikipedia.org/wiki/Champagne", ["Champagne can be made anywhere"]],
+  ["Wikipedia, Roquefort", "https://en.wikipedia.org/wiki/Roquefort", ["Roquefort cheese is made"]],
+  ["Wikipedia, Don Bradman", "https://en.wikipedia.org/wiki/Don_Bradman", ["What was Don Bradman"]],
+  ["Wikipedia, Fencing", "https://en.wikipedia.org/wiki/Fencing", ["In fencing, which weapon"]],
+  ["Wikipedia, Ryder Cup", "https://en.wikipedia.org/wiki/Ryder_Cup", ["The Ryder Cup is contested"]],
+  ["Wikipedia, Tour de France", "https://en.wikipedia.org/wiki/Tour_de_France", ["The Tour de France leader"]],
+  ["Wikipedia, Anfield", "https://en.wikipedia.org/wiki/Anfield", ["Which football club plays home matches at Anfield"]],
+  ["Wikipedia, Marathon", "https://en.wikipedia.org/wiki/Marathon", ["A marathon is just over"]],
+  ["Wikipedia, Uffizi", "https://en.wikipedia.org/wiki/Uffizi", ["In which city is the Uffizi"]],
+  ["Wikipedia, The Night Watch", "https://en.wikipedia.org/wiki/The_Night_Watch", ["Who painted The Night Watch"]],
+  ["Wikipedia, Agatha Christie", "https://en.wikipedia.org/wiki/Agatha_Christie", ["Agatha Christie once disappeared", "Who created the detective Hercule"]],
+  ["Wikipedia, David (Michelangelo)", "https://en.wikipedia.org/wiki/David_(Michelangelo)", ["The Statue of David"]],
+  ["Wikipedia, Christ the Redeemer (statue)", "https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)", ["Height of the statue"]],
+  ["Wikipedia, Girl with Balloon", "https://en.wikipedia.org/wiki/Girl_with_Balloon", ["Banksy's Girl with"]]];
 for (const [src, url, starts] of CHECKED) for (const t of starts) for (const q of BANK) if (q.text.startsWith(t)) Object.assign(q, { src, url });
 
 // News round. Same formats, then |source|link|date reported|last day to show it.
