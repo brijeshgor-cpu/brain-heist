@@ -98,6 +98,11 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--panel);bor
 @media(min-width:820px){.strips div{font-size:.95rem}}
 .src{font-size:.92rem;color:var(--soft)}.src a{color:var(--ink);font-weight:700;display:inline-block;padding:4px 0}
 .btn.day{background:var(--good)}.days div{grid-template-columns:6.4rem 1fr auto;gap:8px}.days i{padding:0;height:26px;min-width:4px}.days b{font:400 1rem/1 var(--show)}
+/* leaderboard */
+.post{display:grid;gap:10px;border-block:2px solid var(--line);padding:14px 0}.post .btn{min-height:50px}form.row .btn{width:auto;flex:none}input{font:600 1.0625rem var(--read);color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:4px;padding:0 13px;min-height:50px;flex:1;width:100%}input:focus{outline:none;border-color:var(--goldt)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tabs button{min-height:44px;text-align:center;font-weight:700;font-size:.95rem;background:var(--panel);border-radius:3px}.tabs [aria-pressed=true]{background:var(--gold);color:var(--k)}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:4px}.rank li{display:grid;grid-template-columns:2.3rem 1fr auto;gap:8px;align-items:center;background:var(--panel);padding:10px 14px;font-weight:700;overflow-wrap:anywhere;line-height:1.25}.rank .p,.rank .num{font:400 1.15rem/1 var(--show)}.rank small{display:block;color:var(--soft);font-weight:500;font-size:.88rem}.rank .me{background:var(--gold);color:var(--k)}.rank .me small{color:var(--k)}
+details{border-top:2px solid var(--line);padding-top:10px}details[open]{display:grid;gap:10px}summary{min-height:44px;font-weight:700;cursor:pointer;display:flex;align-items:center}
 
 </style></head><body><div id="app"></div><div id="say" class="sr" aria-live="polite"></div><div id="toast" role="status"></div>
 <script type="module">
@@ -790,6 +795,22 @@ function recordDaily(rec = { streak: 0, log: [] }, run) {
   return { streak: last?.day === before(run.daily) ? rec.streak + 1 : 1, log: [...rec.log, { day: run.daily, score: run.banked, rooms: run.phase === 'won' ? 10 : run.stage, won: run.phase === 'won' }].slice(-60) };
 }
 
+// ---- replay.js
+// One move = one small array. The game records them; the server plays them back to work out the score itself.
+
+
+const int = i => Number.isInteger(i) && i >= 0;
+const DO = { d: (s, i) => int(i) && pickDoor(s, i), a: (s, i) => int(i) && answer(s, i), n: s => next(s), s: s => secure(s), r: s => risk(s),
+  t: (s, i, drop) => int(i) && takePower(s, i, drop), k: s => skipPower(s), u: (s, id) => typeof id === 'string' && usePower(s, id) };
+const apply = (s, m) => Array.isArray(m) && Object.hasOwn(DO, m[0]) && DO[m[0]](s, m[1], m[2]) === true;
+function replay(day, moves) {
+  if (!Array.isArray(moves) || moves.length > 1500) throw new Error('bad moves');
+  const s = dailyRun(day);
+  for (const m of moves) if (['won', 'lost'].includes(s.phase) || !apply(s, m)) throw new Error('bad move');
+  if (!['won', 'lost'].includes(s.phase)) throw new Error('unfinished');
+  return s;
+}
+
 // ---- art.js
 // Every picture in the game, drawn as flat SVG.
 
@@ -878,8 +899,9 @@ const powerArt = id => svg('0 0 100 100', PA[id], 'class="pa"');
 
 
 
+
 const KEY = 'brain-heist-v1', root = document.documentElement, app = document.getElementById('app'), say = document.getElementById('say');
-const DEF = { run: null, other: null, slot: 'main', me: { seen: {}, best: 0, runs: 0, wins: 0, streak: 0, briefed: false, dailyTry: '', daily: { streak: 0, log: [] } }, set: { sound: true, haptics: true, motion: true, look: 'dark', contrast: false, news: true, text: 'normal' } };
+const DEF = { run: null, other: null, slot: 'main', me: { seen: {}, best: 0, runs: 0, wins: 0, streak: 0, briefed: false, dailyTry: '', daily: { streak: 0, log: [] }, nick: '', key: '', pend: null, posted: null }, set: { sound: true, haptics: true, motion: true, look: 'dark', contrast: false, news: true, text: 'normal' } };
 let db = structuredClone(DEF), view = 'home', back = 'home', swap = null, sure = false, wasBest = 0;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* private window: play on without saving */ } };
@@ -892,6 +914,24 @@ const longDate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 
 const slot = k => { if (db.slot !== k) { [db.run, db.other] = [db.other, db.run]; db.slot = k; } };
 const ukDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const noteSeen = () => { const r = db.run; if (r.daily) db.me.seen[r.q.id] = (db.me.seen[r.q.id] || 0) + 1; else db.me.seen = { ...r.seen }; };
+// Every move goes through here. Daily runs keep a list of moves so the leaderboard can check them.
+const act = m => { const r = db.run; if (!apply(r, m)) return false; if (r.daily) (r.moves ??= []).push(m); return true; };
+
+// ---- shared leaderboard. It appears only when the score server answers, so the game works without it.
+const API = 'https://brain-heist-board.fc27-fpl.workers.dev/api/';
+let online = false, board = { tab: 'board', rows: null, err: '' }, note = '', code = '';
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const call = async (path, body) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+  try { const r = await fetch(API + path, { signal: c.signal, ...(body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}) }); const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { told: true, status: r.status }); return j; } finally { clearTimeout(t); } };
+const sorry = e => e.told ? e.message : "Couldn't reach the leaderboard. Check your connection and try again.";
+const redraw = () => { if (['daily', 'board'].includes(view) || (view === 'run' && db.run?.daily && ['won', 'lost'].includes(db.run.phase))) render(1); };
+async function sendScore(name) { const p = db.me.pend; if (!p || !online) return; note = 'Posting your score…'; redraw();
+  try { const j = await call('score', { day: p.day, moves: p.moves, name, key: db.me.key }); db.me.nick = j.name; if (j.key) db.me.key = j.key; db.me.posted = { day: p.day, rank: j.rank, of: j.of, pts: j.pts, already: j.already }; db.me.pend = null; note = ''; SFX.power(); say.textContent = `Posted. You are number ${j.rank} of ${j.of} today.`; }
+  catch (e) { note = sorry(e); if (e.status === 400 && /closed|checked/.test(e.message)) db.me.pend = null; } redraw(); }
+async function loadBoard() { const tab = board.tab; board.rows = null; board.err = ''; render(1); try { const j = await call(tab + (tab === 'board' ? '?day=' + ukDay() : '')); if (tab === board.tab) Object.assign(board, { rows: j.entries, last: j.lastWinner }); } catch (e) { if (tab === board.tab) board.err = sorry(e); } if (view === 'board') render(1); }
+const postBox = day => { if (!online) return ''; const m = db.me, p = m.posted?.day === day ? m.posted : null;
+  const say = p ? `<p><b>${esc(m.nick)}</b>, you are <b>#${p.rank}</b> of ${p.of} today with ${n(p.pts)}.${p.already ? ' Your first score today stands.' : ''}</p>` : m.pend?.day === day ? (m.key ? `<p>${esc(note || 'Your score is ready to post.')}</p>${note === 'Posting your score…' ? '' : btn('post', 'Post my score')}` : `<label for="nick"><b>Join today's leaderboard</b></label><form id="postf" class="row"><input id="nick" maxlength="16" placeholder="Your nickname" autocomplete="nickname" enterkeyhint="send"><button class="btn">Post</button></form><p class="soft">${esc(note || 'Anyone who plays can see your nickname. No account needed.')}</p>`) : note ? `<p class="soft">${esc(note)}</p>` : '';
+  return `<section class="post" aria-live="polite">${say}${btn('board', "See today's leaderboard", 'quiet')}</section>`; };
 const calm = () => !db.set.motion || matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // Sound is synthesised, so there are no audio files and nothing to license.
@@ -905,7 +945,7 @@ const SFX = { tap: () => tone(330, 0, .05), door: () => { tone(140, 0, .12, 'squ
   stage: () => [392, 523, 659, 784].forEach((f, i) => tone(f, i * .1, .22)), over: () => [330, 294, 262, 196].forEach((f, i) => tone(f, i * .17, .28)) };
 const buzz = p => { if (db.set.haptics) try { navigator.vibrate?.(p); } catch { /* unsupported */ } };
 
-const apply = () => { const s = db.set; root.dataset.look = s.look; root.dataset.contrast = s.contrast ? 'high' : ''; root.dataset.text = s.text; root.dataset.motion = s.motion ? '' : 'off'; };
+const applySet = () => { const s = db.set; root.dataset.look = s.look; root.dataset.contrast = s.contrast ? 'high' : ''; root.dataset.text = s.text; root.dataset.motion = s.motion ? '' : 'off'; };
 const btn = (a, t, c = '', x = '') => `<button class="btn ${c}" data-a="${a}" ${x}>${t}</button>`;
 const lives = k => `<span class="lifepic" aria-hidden="true">${Array.from({ length: CONFIG.maxLives }, (_, i) => mask(i < k)).join('')}</span>`;
 const place = r => `<aside class="scene">${scene(r.stage)}<div class="sbar"><button data-a="home" aria-label="Pause and go to the home screen">Pause</button><button data-a="how" class="help" aria-label="How to play">?</button><div class="lives" role="img" aria-label="${r.lives} of ${CONFIG.maxLives} lives">${Array.from({ length: CONFIG.maxLives }, (_, i) => mask(i < r.lives)).join('')}</div></div></aside>`;
@@ -928,8 +968,15 @@ const V = {
   daily() { const { d, done, live, gone } = dailyState(), log = db.me.daily.log.slice(-7).reverse(), top = Math.max(1, ...log.map(x => x.score)), day = x => new Date(x + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
     return `<main><div class="row">${btn('home', 'Back', 'quiet')}</div><h1 class="big" tabindex="-1">Daily Heist</h1><p>${longDate(d)}. One heist a day, the same for everyone who makes the same choices. You get one attempt.</p>
     ${done ? `<p class="num big" style="color:var(--goldt)">${n(done.score)}</p><p>${done.won ? 'You cracked the Grand Vault.' : `You cleared ${plural(done.rooms, 'room')}.`} The next one opens at midnight, UK time.</p>${btn('shareday', 'Copy result')}` : live ? btn('playday', `Continue: ${CONFIG.stages[live.stage].name}`) : gone ? '<p>You have used today\'s attempt. The next one opens at midnight, UK time.</p>' : btn('playday', 'Start, one attempt only')}
+    ${postBox(d)}
     ${log.length ? `<h2>Your last ${log.length > 1 ? log.length + ' results' : 'result'}</h2><div class="bars days">${log.map(x => `<div><span>${day(x.day)}</span><i style="width:${Math.max(2, x.score / top * 100)}%"></i><b>${n(x.score)}</b></div>`).join('')}</div><p class="soft">Daily streak: ${plural(db.me.daily.streak, 'day')}</p>` : ''}
-    <p class="soft">Results are saved on this device only. There is no shared leaderboard yet.</p></main>`; },
+    ${online ? '' : '<p class="soft">Results are saved on this device. The shared leaderboard is not available right now.</p>'}</main>`; },
+
+  board() { const T = [['board', 'Today'], ['week', 'Week'], ['month', 'Month'], ['alltime', 'All time']], sum = ['week', 'month'].includes(board.tab), me = db.me.nick.toLowerCase(), R = board.rows;
+    return `<main><div class="row">${btn('daily', 'Back', 'quiet')}</div><h1 class="big" tabindex="-1">Leaderboard</h1><div class="tabs">${T.map(([k, t]) => `<button data-a="tab" data-v="${k}" aria-pressed="${k === board.tab}">${t}</button>`).join('')}</div>
+    ${board.last && sum ? `<p>Last ${board.tab}'s champion: <b>${esc(board.last.name)}</b> with ${n(board.last.pts)}</p>` : ''}
+    ${board.err ? `<p>${esc(board.err)}</p>${btn('tab', 'Try again', 'quiet', `data-v="${board.tab}"`)}` : !R ? '<p class="soft">Loading…</p>' : !R.length ? '<p>No scores yet. Play the Daily Heist to be first.</p>' : `<ol class="rank">${R.map(e => `<li class="${me && e.name.toLowerCase() === me ? 'me' : ''}"><b class="p">${+e.rank}</b><span>${esc(e.name)}${me && e.name.toLowerCase() === me ? ' (you)' : ''}<small>${sum ? `${plural(+e.played, 'day')}, best ${n(+e.best)}` : `${e.day ? esc(longDate(e.day)) + ', ' : ''}${+e.rooms === 10 ? 'cracked the vault' : plural(+e.rooms, 'room') + ' cleared'}`}</small></span><b class="num">${n(+e.pts)}</b></li>`).join('')}</ol>`}
+    <details><summary>Your nickname on another device</summary>${db.me.key ? `<p>This device plays as <b>${esc(db.me.nick)}</b>. Get a code here, then enter it on the other device.</p>${code ? `<p class="num big">${esc(code)}</p><p class="soft">Works once, for 15 minutes.</p>` : btn('getcode', 'Get a code', 'quiet')}` : ''}<label for="linkc">Have a code from another device?</label><form id="linkf" class="row"><input id="linkc" maxlength="9" placeholder="ABCD-1234" autocapitalize="characters" autocomplete="off"><button class="btn">Link</button></form></details></main>`; },
 
   doors(r) { const st = CONFIG.stages[r.stage]; return `${place(r)}<main>${hud(r)}<h1 class="mid" tabindex="-1">${st.name}</h1><p class="soft">Room ${r.stage + 1} of 10. Pick a door. ${plural(st.need - r.stageCorrect, 'notch').replace('notchs', 'notches')} to go.</p>
     <div class="doors">${r.doors.map((d, i) => { const p = scoreQuestion(r, d).total, k = CONFIG.notches[d.diff]; return `<button class="door" style="--dc:${DC[d.diff]}" data-a="door" data-v="${i}" aria-label="${CATS[d.cat]}, ${DN[d.diff]}, ${p} points, ${k} ${k > 1 ? 'notches' : 'notch'}">${catIcon(d.cat)}<b>${CATS[d.cat]}</b><i class="knob"></i>${pips(d.diff)}<small style="padding-top:0">${DN[d.diff]}</small><span class="pts">${n(p)}</span><small>${k} ${k > 1 ? 'notches' : 'notch'}</small></button>`; }).join('')}</div>${kit(r)}</main>`; },
@@ -960,7 +1007,7 @@ const V = {
     <p class="num big" style="color:var(--goldt)" data-count="${r.banked}">${n(r.banked)}</p>${rec ? '<p class="ok"><b>New best score</b></p>' : r.daily ? `<p class="soft">Daily Heist, ${longDate(r.daily)}</p>` : `<p class="soft">Your best is ${n(wasBest)}.</p>`}
     <div class="list"><p>${win ? 'Banked on the way out' : 'Lost on the way out'}<b>${n(win ? r.finalHaul : r.lost)}</b></p><p>Rooms cleared<b>${win ? 10 : r.stage} of 10</b></p><p>Accuracy<b>${r.answered ? Math.round(100 * r.correct / r.answered) : 0}% of ${r.answered}</b></p><p>Best streak<b>${r.best}</b></p><p>Risks won<b>${r.risksWon} of ${r.risksWon + r.risksLost}</b></p></div>
     ${r.taken.length ? `<div class="kit" aria-label="Powers collected">${r.taken.map(id => `<button class="use icon" data-a="info" data-v="${id}" aria-label="${POWERS[id].name}">${powerArt(id)}</button>`).join('')}</div>` : ''}
-    ${r.daily ? btn('daily', 'See your daily results', 'end') : btn('start', 'Play again', 'end')}<div class="row">${btn('share', 'Copy result', 'quiet')}${btn('home', 'Home', 'quiet')}</div></main>`; },
+    ${r.daily ? postBox(r.daily) + btn('daily', 'See your daily results', 'end') : btn('start', 'Play again', 'end')}<div class="row">${btn('share', 'Copy result', 'quiet')}${btn('home', 'Home', 'quiet')}</div></main>`; },
 
   brief() { return `<aside class="scene stagepic intro">${scene(0)}</aside><main><h1 class="big" tabindex="-1">Your first heist</h1><ol class="steps">
     <li>${dial(2, 3, 1)}<span><b>Turn the dial</b>Pick a door, answer its question. Right answers fill the dial and clear the room.</span></li>
@@ -1024,7 +1071,7 @@ function render(quiet) { const r = db.run; const ph = view === 'run' ? r.phase :
     else { scrollTo(0, 0); app.querySelector('main')?.scrollTo?.(0, 0); app.querySelector('h1')?.focus({ preventScroll: true }); } } }
 let tt; const toast = t => { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('up'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('up'), 3400); };
 
-function finish() { const r = db.run, m = db.me; if (r.daily) m.daily = recordDaily(m.daily, r); else { m.runs++; if (r.phase === 'won') m.wins++; wasBest = m.best; m.best = Math.max(m.best, r.banked); } m.streak = Math.max(m.streak, r.best); r.phase === 'won' ? SFX.vault() : SFX.over(); }
+function finish() { const r = db.run, m = db.me; if (r.daily) { m.daily = recordDaily(m.daily, r); m.pend = { day: r.daily, moves: r.moves ?? [] }; note = ''; if (m.key) sendScore(m.nick); } else { m.runs++; if (r.phase === 'won') m.wins++; wasBest = m.best; m.best = Math.max(m.best, r.banked); } m.streak = Math.max(m.streak, r.best); r.phase === 'won' ? SFX.vault() : SFX.over(); }
 let busy = false;
 const ACT = {
   start() { if (db.run && view === 'home' && !sure) { sure = true; return render(1); } sure = false; if (db.run && view === 'home') { db.me.runs++; db.me.best = Math.max(db.me.best, db.run.banked); }
@@ -1035,24 +1082,30 @@ const ACT = {
   home() { if (['won', 'lost'].includes(db.run?.phase)) db.run = null; slot('main'); view = 'home'; sure = false; render(); },
   daily() { ACT.home(); view = 'daily'; render(); },
   playday() { const d = ukDay(), st = dailyState(); if (st.done || st.gone) return render(); slot('daily'); if (db.run?.daily !== d) { db.run = dailyRun(d); db.me.dailyTry = d; } view = db.me.briefed || db.me.runs ? 'run' : 'brief'; db.me.briefed = true; SFX.stage(); render(); },
+  post() { sendScore(db.me.nick); },
+  board() { if (view === 'run') ACT.home(); view = 'board'; board.tab = 'board'; code = ''; render(); loadBoard(); }, tab(v) { board.tab = v; loadBoard(); },
+  async getcode() { try { code = (await call('transfer', { key: db.me.key })).code; render(1); app.querySelector('details').open = true; } catch (e) { toast(sorry(e)); } },
   shareday() { const x = dailyState().done; copy(`Brain Heist Daily, ${longDate(x.day)}: ${n(x.score)} points\n${'█'.repeat(x.rooms)}${'░'.repeat(10 - x.rooms)} ${x.won ? 'cracked the Grand Vault' : plural(x.rooms, 'room') + ' cleared'}`); },
   how() { back = view; view = 'how'; render(); }, settings() { back = view; view = 'settings'; render(); }, back() { view = back; render(); },
-  door(v, el) { if (busy) return; busy = true; SFX.door(); el.classList.add('go'); el.parentNode.classList.add('picked'); setTimeout(() => { busy = false; if (view !== 'run') return; pickDoor(db.run, +v); noteSeen(); render(); }, calm() ? 0 : 300); },
-  ans(v) { const r = db.run; if (!answer(r, +v)) return; r.result.ok ? (r.result.risk ? SFX.vault() : SFX.right(r.streak)) : SFX.wrong(); buzz(r.result.ok ? 15 : [40, 40, 60]); render(); },
-  next() { const r = db.run; next(r); if (['won', 'lost'].includes(r.phase)) finish(); else if (r.phase === 'stage') SFX.stage(); else SFX.tap(); render(); },
-  secure() { secure(db.run); SFX.vault(); render(); }, risk() { risk(db.run); noteSeen(); SFX.door(); render(); },
-  take(v) { const r = db.run; if (takePower(r, +v)) { SFX.power(); if (r.phase === 'stage') SFX.stage(); } else swap = +v; render(); },
-  drop(v) { const i = swap; swap = null; takePower(db.run, i, v); SFX.power(); render(); }, keep() { swap = null; render(); }, skip() { skipPower(db.run); render(); },
-  use(v) { if (usePower(db.run, v)) { noteSeen(); SFX.power(); buzz(20); render(1); if (v === 'cleanslate') app.querySelector('h1').focus({ preventScroll: true }); } },
+  door(v, el) { if (busy) return; busy = true; SFX.door(); el.classList.add('go'); el.parentNode.classList.add('picked'); setTimeout(() => { busy = false; if (view !== 'run') return; act(['d', +v]); noteSeen(); render(); }, calm() ? 0 : 300); },
+  ans(v) { const r = db.run; if (!act(['a', +v])) return; r.result.ok ? (r.result.risk ? SFX.vault() : SFX.right(r.streak)) : SFX.wrong(); buzz(r.result.ok ? 15 : [40, 40, 60]); render(); },
+  next() { const r = db.run; act(['n']); if (['won', 'lost'].includes(r.phase)) finish(); else if (r.phase === 'stage') SFX.stage(); else SFX.tap(); render(); },
+  secure() { act(['s']); SFX.vault(); render(); }, risk() { act(['r']); noteSeen(); SFX.door(); render(); },
+  take(v) { const r = db.run; if (act(['t', +v])) { SFX.power(); if (r.phase === 'stage') SFX.stage(); } else swap = +v; render(); },
+  drop(v) { const i = swap; swap = null; act(['t', i, v]); SFX.power(); render(); }, keep() { swap = null; render(); }, skip() { act(['k']); render(); },
+  use(v) { if (act(['u', v])) { noteSeen(); SFX.power(); buzz(20); render(1); if (v === 'cleanslate') app.querySelector('h1').focus({ preventScroll: true }); } },
   info(v) { const p = db.run?.powers.find(p => p.id === v) || { id: v }, c = p.id === 'compound' && p.n >= 3 ? ` Now +×${Math.min(CONFIG.compoundCap, Math.floor(p.n / 3) * CONFIG.compoundStep)}.` : ''; toast(`${pname(p)}. ${POWERS[v].text}${c} ${POWERS[v].when}`); },
-  tog(v) { db.set[v] = !db.set[v]; apply(); SFX.tap(); render(1); document.getElementById('t-' + v)?.focus(); },
+  tog(v) { db.set[v] = !db.set[v]; applySet(); SFX.tap(); render(1); document.getElementById('t-' + v)?.focus(); },
   share() { const r = db.run, won = r.phase === 'won', c = won ? 10 : r.stage, t = `Brain Heist${r.daily ? ' Daily, ' + longDate(r.daily) : ''}: ${n(r.banked)} points\n${'█'.repeat(c)}${'░'.repeat(10 - c)} ${won ? 'cracked the Grand Vault' : `caught in ${CONFIG.stages[r.stage].name.replace('The', 'the')}`}\nBest streak ${r.best}, ${Math.round(100 * r.correct / r.answered)}% right`; copy(t); }
 };
 const copy = async t => { try { await navigator.clipboard.writeText(t); toast('Result copied. Paste it anywhere.'); } catch { toast(t); } };
 addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) ACT[b.dataset.a]?.(b.dataset.v, b); });
-addEventListener('change', e => { const k = e.target.dataset.k; if (k) { db.set[k] = e.target.value; apply(); save(); } });
+addEventListener('submit', async e => { e.preventDefault(); if (e.target.id === 'postf') { const v = document.getElementById('nick').value.trim(); if (v) sendScore(v); }
+  if (e.target.id === 'linkf') try { const j = await call('link', { code: document.getElementById('linkc').value }); db.me.nick = j.name; db.me.key = j.key; toast(`This device now plays as ${j.name}.`); render(1); } catch (x) { toast(sorry(x)); } });
+addEventListener('change', e => { const k = e.target.dataset.k; if (k) { db.set[k] = e.target.value; applySet(); save(); } });
 addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || view !== 'run') return; const i = +e.key - 1; if (i >= 0 && i < 4) app.querySelectorAll('.door,.ans,.card,.deal')[i]?.click(); });
-const start = d => { const s = read() || d?.db; if (s) db = { run: s.run?.v === 1 ? s.run : null, other: s.other?.v === 1 ? s.other : null, slot: s.slot || 'main', me: { ...structuredClone(DEF.me), ...s.me }, set: { ...DEF.set, ...s.set } }; if (['won', 'lost'].includes(db.run?.phase)) db.run = null; apply(); if (d?.view === 'run' && db.run) view = 'run'; else slot('main'); render(); };
+const start = d => { const s = read() || d?.db; if (s) db = { run: s.run?.v === 1 ? s.run : null, other: s.other?.v === 1 ? s.other : null, slot: s.slot || 'main', me: { ...structuredClone(DEF.me), ...s.me }, set: { ...DEF.set, ...s.set } }; if (['won', 'lost'].includes(db.run?.phase)) db.run = null; applySet(); if (d?.view === 'run' && db.run) view = 'run'; else slot('main'); render(); };
+call('health').then(j => { online = j.game === 'brain-heist'; if (online && db.me.pend && db.me.pend.day !== ukDay()) db.me.pend = null; redraw(); }, () => { /* no server: play on without the board */ });
 window.claude?.hot?.snapshot(() => ({ db, view }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 

@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.0, 30 December 2026
+Shared daily leaderboard: nicknames without a login, Today, Week, Month and All time, link codes, scores checked by replaying the run. Appears once the server is deployed.
 ## 0.4.1, 30 December 2026
 Fact-check round 3: 154 of 300 confirmed. Two questions reworded.
 ## 0.4.0, 30 December 2026
