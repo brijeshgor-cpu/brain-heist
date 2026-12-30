@@ -23,3 +23,6 @@ Out of lives > Grand Vault cleared > checkpoint > power > room cleared > new doo
 - Double Agent stays armed through a miss and does not apply to risk questions.
 - Risk questions add to the streak, but not to the dial, the next checkpoint or the next power.
 - Winning the last room banks everything unsecured. Endless Mode is not built.
+
+## Daily Heist
+One seed per UK calendar day, one attempt, fresh question history and no news questions, so everyone making the same choices gets the same run. Starting uses the attempt; a paused run can be resumed the same day. Results are stored on the device. A shared leaderboard needs the game to be hosted with a score server that replays the run. Editing the question bank changes that day's heist for anyone who has not started it, so bank edits should go live around midnight once a shared board exists.

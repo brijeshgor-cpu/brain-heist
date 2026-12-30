@@ -91,3 +91,4 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--panel);bor
 @media(max-width:819px){.intro{height:min(26vh,220px)}}
 @media(min-width:820px){.strips div{font-size:.95rem}}
 .src{font-size:.92rem;color:var(--soft)}.src a{color:var(--ink);font-weight:700;display:inline-block;padding:4px 0}
+.btn.day{background:var(--good)}.days div{grid-template-columns:6.4rem 1fr auto;gap:8px}.days i{padding:0;height:26px;min-width:4px}.days b{font:400 1rem/1 var(--show)}
