@@ -1,10 +1,10 @@
 // Rules only: no DOM, no clock, no Math.random. The whole run is one plain JSON object,
 // so it can be saved, resumed, replayed from a seed, or checked by a server later.
 import { CONFIG, POWERS } from './config.js';
-import { BANK, CATS } from './questions.js';
+import { BANK, NEWS, CATS } from './questions.js';
 
 const DIFFS = ['easy', 'medium', 'hard', 'expert'];
-const BYID = Object.fromEntries(BANK.map(q => [q.id, q]));
+const POOL = [...BANK, ...NEWS], EVERGREEN = Object.keys(CATS).filter(c => c !== 'news');
 
 const rand = s => { s.rng = (s.rng + 0x6D2B79F5) | 0; let t = Math.imul(s.rng ^ s.rng >>> 15, 1 | s.rng);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -15,14 +15,15 @@ const stageOf = s => CONFIG.stages[s.stage];
 export const permanents = s => s.powers.filter(p => POWERS[p.id].kind === 'permanent');
 const spend = (s, p) => { if (--p.uses <= 0) s.powers.splice(s.powers.indexOf(p), 1); };
 
-export function newRun(seed, seen = {}) {
-  const s = { v: 1, seed, rng: seed | 0, phase: 'doors', stage: 0, stageCorrect: 0, stageMisses: 0, lives: CONFIG.maxLives, banked: 0, unsecured: 0, lost: 0,
+/** `today` (YYYY-MM-DD) switches on news questions that have not expired. Without it there are none. */
+export function newRun(seed, seen = {}, { today = null, news = true } = {}) {
+  const s = { v: 1, today: news ? today : null, seed, rng: seed | 0, phase: 'doors', stage: 0, stageCorrect: 0, stageMisses: 0, lives: CONFIG.maxLives, banked: 0, unsecured: 0, lost: 0,
     streak: 0, best: 0, sinceCheckpoint: 0, sincePower: 0, armed: false, powers: [], recent: [], used: [], seen: { ...seen },
     correct: 0, answered: 0, risksWon: 0, risksLost: 0, taken: [], doors: [], q: null, result: null, offer: null, riskDoor: null };
   s.doors = makeDoors(s); return s;
 }
 
-const stock = (s, cat, diff) => BANK.filter(q => q.cat === cat && (!diff || q.diff === diff) && !s.used.includes(q.id));
+const stock = (s, cat, diff) => POOL.filter(q => q.cat === cat && (!diff || q.diff === diff) && !s.used.includes(q.id) && (!q.until || (s.today && q.until >= s.today)));
 function makeDoors(s) {
   const sp = has(s, 'specialist'), doors = []; let cats = Object.keys(CATS).filter(c => stock(s, c).length);
   while (doors.length < 3 && cats.length) {
@@ -39,7 +40,7 @@ function draw(s, { cat, diff }) {
   if (!pool.length) return null;
   const n = q => s.seen[q.id] || 0, low = Math.min(...pool.map(n)); pool = pool.filter(q => n(q) === low);
   const q = pool[Math.floor(rand(s) * pool.length)]; s.used.push(q.id); s.seen[q.id] = n(q) + 1;
-  return { id: q.id, cat: q.cat, diff: q.diff, fmt: q.fmt, text: q.text, why: q.why, hl: q.hl, opts: q.fmt === 'mc' ? shuffle(s, q.opts) : q.opts, gone: [] };
+  return { id: q.id, cat: q.cat, diff: q.diff, fmt: q.fmt, text: q.text, why: q.why, hl: q.hl, src: q.src, url: q.url, date: q.date, opts: q.fmt === 'mc' ? shuffle(s, q.opts) : q.opts, gone: [] };
 }
 
 export function pickDoor(s, i) {
@@ -120,7 +121,7 @@ function makeOffer(s) {
   const out = [];
   while (out.length < 3 && ids.length) {
     const id = weighted(s, ids, k => CONFIG.rarity[POWERS[k].rarity]); ids = ids.filter(k => k !== id);
-    out.push(id === 'specialist' ? { id, cat: Object.keys(CATS)[Math.floor(rand(s) * 10)] } : { id });
+    out.push(id === 'specialist' ? { id, cat: EVERGREEN[Math.floor(rand(s) * EVERGREEN.length)] } : { id });
   }
   return out;
 }
@@ -150,4 +151,3 @@ export function usePower(s, id) {
   if (id === 'doubleagent') s.armed = true;
   spend(s, has(s, id)); return true;
 }
-export { BYID };

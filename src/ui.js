@@ -1,16 +1,18 @@
 import { CONFIG, POWERS } from './config.js';
-import { BANK, CATS } from './questions.js';
+import { CATS } from './questions.js';
 import { newRun, pickDoor, answer, next, secure, risk, riskStakes, takePower, skipPower, usePower, canUse, scoreQuestion, streakMult, permanents } from './engine.js';
 import { vault, dial, mask, scene, catIcon, powerArt } from './art.js';
 
 const KEY = 'brain-heist-v1', root = document.documentElement, app = document.getElementById('app'), say = document.getElementById('say');
-const DEF = { run: null, me: { seen: {}, best: 0, runs: 0, wins: 0, streak: 0, briefed: false }, set: { sound: true, haptics: true, motion: true, look: 'dark', contrast: false, text: 'normal' } };
+const DEF = { run: null, me: { seen: {}, best: 0, runs: 0, wins: 0, streak: 0, briefed: false }, set: { sound: true, haptics: true, motion: true, look: 'dark', contrast: false, news: true, text: 'normal' } };
 let db = structuredClone(DEF), view = 'home', back = 'home', swap = null, sure = false, wasBest = 0;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* private window: play on without saving */ } };
 const n = x => Number(x).toLocaleString('en-GB'), plural = (x, w) => `${n(x)} ${w}${x === 1 ? '' : 's'}`;
 const DN = { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' }, DI = Object.keys(DN), RN = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
 const RC = { common: '#D8CDF2', rare: '#BDA0F4', epic: '#A07FE8', legendary: '#F4D36F' }, DC = { easy: '#68D8B3', medium: '#F4D36F', hard: '#F2A65E', expert: '#F37880' };
+const today = () => { const d = new Date(), z = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
+const longDate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const calm = () => !db.set.motion || matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // Sound is synthesised, so there are no audio files and nothing to license.
@@ -88,7 +90,7 @@ const V = {
     <div class="strips">${DI.map(d => `<div style="--dc:${DC[d]}"><b>${DN[d]}</b>${pips(d)}<span>${CONFIG.base[d]} points</span><span>${CONFIG.notches[d]} ${CONFIG.notches[d] > 1 ? 'notches' : 'notch'}</span></div>`).join('')}</div>
     <div class="pic">${dial(3, 5, 2)}<p>The gold notches are your progress through the room. Fill the ring to clear it. The number in the middle is your streak multiplier.</p></div></section>
 
-    <section id="g-answers"><h2 tabindex="-1">Answer the question</h2><div class="list"><p><span>Four answers</span><span>One is right</span></p><p><span>True or false</span><span>Easy and medium only</span></p><p><span>Higher or lower</span><span>Compare two facts</span></p></div><p>There is no timer, so take as long as you like.</p></section>
+    <section id="g-answers"><h2 tabindex="-1">Answer the question</h2><div class="list"><p><span>Four answers</span><span>One is right</span></p><p><span>True or false</span><span>Easy and medium only</span></p><p><span>Higher or lower</span><span>Compare two facts</span></p></div><p>There is no timer, so take as long as you like.</p><p>Doors marked In the news ask about recent events. The answer screen links to the report behind each one. You can turn them off in Settings.</p></section>
 
     <section id="g-streaks"><h2 tabindex="-1">Build a streak</h2><p>Right answers in a row raise your multiplier. One miss resets it.</p>
     <div class="bars">${st.map(([k, m]) => `<div><span>${k ? `After ${k}` : 'Start'}</span><i style="width:${m / top * 100}%">×${m}</i></div>`).join('')}</div>
@@ -110,7 +112,7 @@ const V = {
 
   settings() { const s = db.set, t = (k, l, h = '') => `<div class="set"><span id="l-${k}">${l}${h ? `<small>${h}</small>` : ''}</span><button class="tog" id="t-${k}" role="switch" aria-checked="${s[k]}" aria-labelledby="l-${k}" data-a="tog" data-v="${k}"></button></div>`;
     const pick = (k, l, o) => `<div class="set"><label for="s-${k}">${l}</label><select id="s-${k}" data-k="${k}">${o.map(([v, x]) => `<option value="${v}" ${s[k] === v ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`;
-    return `<main><div class="row">${btn('back', 'Back', 'quiet')}</div><h1 class="big" tabindex="-1">Settings</h1><div>${t('sound', 'Sound effects')}${t('haptics', 'Vibration', 'Android only for now. iPhone needs the native app.')}${t('motion', 'Animation')}${t('contrast', 'High contrast')}${pick('look', 'Theme', [['dark', 'Dark'], ['light', 'Light']])}${pick('text', 'Text size', [['normal', 'Normal'], ['large', 'Large'], ['huge', 'Largest']])}</div>
+    return `<main><div class="row">${btn('back', 'Back', 'quiet')}</div><h1 class="big" tabindex="-1">Settings</h1><div>${t('sound', 'Sound effects')}${t('haptics', 'Vibration', 'Android only for now. iPhone needs the native app.')}${t('motion', 'Animation')}${t('contrast', 'High contrast')}${t('news', 'News questions', 'Applies from your next heist.')}${pick('look', 'Theme', [['dark', 'Dark'], ['light', 'Light']])}${pick('text', 'Text size', [['normal', 'Normal'], ['large', 'Large'], ['huge', 'Largest']])}</div>
     <p class="soft">Progress is saved in this browser on this device.</p></main>`; }
 };
 const card = (o, a, v, r) => { const P = POWERS[o.id], held = r && a === 'take' && r.powers.find(p => p.id === o.id), el = a === 'none' ? 'div' : 'button';
@@ -122,7 +124,7 @@ function verdict(r) { const x = r.result, s = x.score; let h, lines = [];
   else h = [x.saved ? 'Second Chance saves you' : r.lives ? 'Wrong' : 'Out of lives', x.saved ? '' : 'no'];
   const tot = x.ok ? ['Total', x.risk ? x.banked : s.total] : null;
   const note = x.ok ? '' : x.risk ? `<p>${n(x.lost)} points lost${x.kept ? `, ${n(x.kept)} banked by Insurance` : ''}.${x.saved ? ' You keep your life and streak.' : ' One life and your streak are gone.'}</p>` : x.saved ? '<p>No life lost. Your streak is safe.</p>' : `<p>One life lost${r.lives ? `, ${r.lives} left` : ''}. Your streak is back to zero.</p>`;
-  return `<div class="verdict"><h2 class="${h[1]}">${h[0]}</h2><p>${r.q.why}</p>${note}${tot ? `<div class="sum">${lines.map(([a, b], i) => `<p style="--i:${i}"><span>${a}</span><span>${b}</span></p>`).join('')}<p class="tot" style="--i:${lines.length}"><span>${tot[0]}</span><span data-count="${tot[1]}">${n(tot[1])}</span></p></div>` : ''}${btn('next', 'Continue')}</div>`; }
+  return `<div class="verdict"><h2 class="${h[1]}">${h[0]}</h2><p>${r.q.why}</p>${r.q.url ? `<p class="src">Source: <a href="${r.q.url}" target="_blank" rel="noopener">${r.q.src}</a>${r.q.date ? ', ' + longDate(r.q.date) : ''}</p>` : ''}${note}${tot ? `<div class="sum">${lines.map(([a, b], i) => `<p style="--i:${i}"><span>${a}</span><span>${b}</span></p>`).join('')}<p class="tot" style="--i:${lines.length}"><span>${tot[0]}</span><span data-count="${tot[1]}">${n(tot[1])}</span></p></div>` : ''}${btn('next', 'Continue')}</div>`; }
 
 function counts() { if (calm()) return; for (const e of app.querySelectorAll('[data-count]')) { const to = +e.dataset.count, raw = e.dataset.raw, f = v => e.textContent = raw ? Math.round(v) : n(to % 1 ? v.toFixed(1) : Math.round(v)), t0 = performance.now() + (e.dataset.late ? 900 : 0), T = 550; f(0);
   const go = t => { if (!e.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0) / T)); p < 1 ? f(to * (1 - (1 - p) ** 3)) : e.textContent = raw ? to : n(to); if (p < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); } }
@@ -138,7 +140,7 @@ function finish() { const r = db.run, m = db.me; m.runs++; if (r.phase === 'won'
 let busy = false;
 const ACT = {
   start() { if (db.run && view === 'home' && !sure) { sure = true; return render(1); } sure = false; if (db.run && view === 'home') { db.me.runs++; db.me.best = Math.max(db.me.best, db.run.banked); }
-    db.run = newRun(Math.floor(Math.random() * 2 ** 31), db.me.seen); view = db.me.briefed || db.me.runs ? 'run' : 'brief'; db.me.briefed = true; SFX.stage(); render(); },
+    db.run = newRun(Math.floor(Math.random() * 2 ** 31), db.me.seen, { today: today(), news: db.set.news }); view = db.me.briefed || db.me.runs ? 'run' : 'brief'; db.me.briefed = true; SFX.stage(); render(); },
   go() { view = 'run'; SFX.door(); render(); },
   jump(v) { const e = document.querySelector(`#g-${v}`); e.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); e.querySelector('h2').focus({ preventScroll: true }); },
   resume() { view = 'run'; SFX.tap(); render(); },

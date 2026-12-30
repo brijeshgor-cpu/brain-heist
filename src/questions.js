@@ -5,7 +5,7 @@
 // D = E easy, M medium, H hard, X expert.
 export const CATS = {
   geography: 'Geography', history: 'History', science: 'Science', sport: 'Sport', screen: 'Film and TV',
-  music: 'Music', food: 'Food and drink', nature: 'Nature', space: 'Space and tech', arts: 'Books and art' };
+  music: 'Music', food: 'Food and drink', nature: 'Nature', space: 'Space and tech', arts: 'Books and art', news: 'In the news' };
 
 const RAW = {
 geography: `
@@ -32,7 +32,7 @@ H|Which country is completely surrounded by South Africa?|Lesotho|Eswatini|Botsw
 H|Lake Titicaca lies on the border of Peru and which other country?|Bolivia|Chile|Ecuador|Colombia|Titicaca is about 3,800 metres above sea level.
 H|Which is the largest island in the Mediterranean?|Sicily|Sardinia|Cyprus|Crete|Sicily narrowly beats Sardinia.
 H|What is the capital of the Maldives?|Malé|Colombo|Victoria|Port Louis|Malé is one of the most densely populated cities in the world.
-H|Which US state has the longest coastline?|Alaska|Florida|California|Hawaii|Alaska's coast is longer than all the other states' put together.
+H|Which US state has the longest coastline?|Alaska|Florida|California|Hawaii|On the US government's general coastline measure, it beats all the other states put together.
 H|The ancient city of Petra is in which country?|Jordan|Egypt|Syria|Lebanon|The Nabataeans carved Petra into rose-coloured sandstone.
 X|Counting overseas territories, which country spans the most time zones?|France|Russia|United States|China|France covers 12, one more than Russia. China officially uses just one.
 X|Which two countries in the world are doubly landlocked?|Liechtenstein and Uzbekistan|Switzerland and Nepal|Austria and Mongolia|Andorra and Bhutan|Every neighbour of both countries is itself landlocked.
@@ -79,7 +79,7 @@ E|Which scientist is linked with a falling apple and gravity?|Isaac Newton|Alber
 E|T|Sound travels faster in water than in air.|It is more than four times faster in water.
 E|F|Humans normally have 24 pairs of ribs.|Most people have 12 pairs, making 24 ribs.
 E|^|Atomic number|Helium|2|Carbon|6|protons|The atomic number counts the protons in each atom.
-E|^|Bones in the body|Newborn baby|270|Adult|206|bones, about|Many of a baby's bones fuse as it grows.
+E|^|Bones in the body|Newborn baby|300|Adult|206|bones, about|Many of a baby's bones fuse as it grows.
 M|What is the hardest natural mineral?|Diamond|Quartz|Topaz|Corundum|Diamond scores 10 on the Mohs scale.
 M|Which part of the cell is known for producing energy?|Mitochondrion|Nucleus|Ribosome|Golgi body|Mitochondria carry a small amount of their own DNA.
 M|Who discovered penicillin in 1928?|Alexander Fleming|Louis Pasteur|Edward Jenner|Joseph Lister|Fleming noticed mould killing bacteria on a forgotten dish.
@@ -147,7 +147,7 @@ M|In Fawlty Towers, where is the waiter Manuel from?|Barcelona|Madrid|Lisbon|Sev
 M|Which actor played the Joker in The Dark Knight?|Heath Ledger|Jack Nicholson|Joaquin Phoenix|Jared Leto|Ledger won a posthumous Oscar for the role.
 M|Which chemistry teacher becomes a drug maker in Breaking Bad?|Walter White|Jesse Pinkman|Saul Goodman|Hank Schrader|Bryan Cranston played him.
 M|T|The first James Bond film was Dr. No.|Sean Connery starred in it in 1962.
-M|F|Snow White was the second full-length animated film Disney released.|It was the first, in 1937.
+M|F|Snow White was the second full-length animated film Disney released.|It was Disney's first, in 1937.
 M|F|The Simpsons live at 124 Conch Street.|They live at 742 Evergreen Terrace. SpongeBob lives on Conch Street.
 M|^|Oscars won|Ben-Hur (1959)|11|The Godfather|3|Oscars|Ben-Hur shares the record of 11 with two later films.
 M|^|Episodes made|Fawlty Towers|12|Friends|236|episodes|Friends ran for ten seasons.
@@ -174,7 +174,7 @@ E|F|The violin is a brass instrument.|It belongs to the string family.
 E|^|Number of strings|Violin|4|Concert harp|47|strings|A concert harp also has seven pedals.
 E|^|Members in the classic line-up|Spice Girls|5|The Beatles|4|members|Scary, Sporty, Baby, Ginger and Posh.
 M|Who composed The Four Seasons?|Vivaldi|Bach|Handel|Haydn|Vivaldi was also an ordained priest.
-M|Which composer went on writing music after losing his hearing?|Beethoven|Mozart|Chopin|Schubert|He was almost totally deaf when the Ninth Symphony was first performed.
+M|Which composer went on writing music as his hearing failed?|Beethoven|Mozart|Chopin|Schubert|He was almost totally deaf when the Ninth Symphony was first performed.
 M|Which artist created the character Ziggy Stardust?|David Bowie|Marc Bolan|Elton John|Lou Reed|Bowie retired Ziggy on stage in 1973.
 M|Which Jamaican singer recorded No Woman, No Cry?|Bob Marley|Jimmy Cliff|Peter Tosh|Desmond Dekker|The best-known version was recorded live in London in 1975.
 M|T|The word 'piano' is short for 'pianoforte', meaning soft-loud.|Unlike a harpsichord, it can play at different volumes.
@@ -243,9 +243,9 @@ M|T|Octopuses have three hearts.|Two serve the gills and one serves the rest of 
 M|F|Bulls are enraged by the colour red.|Cattle cannot see red well. They react to the moving cape.
 M|T|A male seahorse carries the babies.|The female places her eggs in his pouch.
 M|^|Typical gestation|Human|40|African elephant|95|weeks, about|Elephants carry their young for almost two years.
-M|^|Neck bones|Giraffe|7|Swan|24|vertebrae, about|Giraffes have the same number of neck bones as people.
+M|^|Neck bones|Giraffe|7|Swan|25|vertebrae, at most|Giraffes have the same number of neck bones as people.
 H|What is the largest living lizard?|Komodo dragon|Green iguana|Nile monitor|Gila monster|It lives on a few islands in Indonesia.
-H|Which mammal has the thickest fur?|Sea otter|Polar bear|Arctic fox|Beaver|It has no blubber, so dense fur keeps it warm.
+H|Which mammal has the densest fur?|Sea otter|Polar bear|Arctic fox|Beaver|It has no blubber, so dense fur keeps it warm.
 H|What is a female fox called?|Vixen|Sow|Doe|Jenny|The male is a dog fox.
 H|Which insect spreads malaria?|Mosquito|Tsetse fly|Flea|Tick|Only female Anopheles mosquitoes pass it on.
 H|A 'murmuration' is a flock of which birds?|Starlings|Crows|Swallows|Geese|A group of crows is a murder.
@@ -270,11 +270,11 @@ M|Which planet spins on its side?|Uranus|Neptune|Saturn|Mercury|Its axis is tilt
 M|Who was the first human in space?|Yuri Gagarin|Alan Shepard|Valentina Tereshkova|Alexei Leonov|He orbited Earth once in April 1961.
 M|What does CPU stand for?|Central processing unit|Computer power unit|Core program utility|Central program upload|It carries out a computer's instructions.
 M|Which space telescope was launched in 1990?|Hubble|James Webb|Kepler|Spitzer|Astronauts later fixed its flawed mirror in orbit.
-M|T|A day on Venus is longer than its year.|One rotation takes about 243 Earth days and an orbit about 225.
+M|T|Venus takes longer to spin once than to orbit the Sun.|One spin takes about 243 Earth days, one orbit about 225.
 M|F|The Great Wall of China is easily seen from the Moon with the naked eye.|It is far too narrow to be seen from there.
 M|F|Bluetooth is named after a blue-toothed whale.|It is named after Harald Bluetooth, a 10th-century king of Denmark.
 M|^|Year of launch or landing|Sputnik 1|1957|Apollo 11|1969|year|The space race went from first satellite to Moon in twelve years.
-M|^|Diameter|Earth|12742|Mars|6779|km|Mars is only about half as wide as Earth.
+M|^|Diameter at the equator|Earth|12756|Mars|6792|km|Mars is only about half as wide as Earth.
 H|Which planet has the shortest day?|Jupiter|Earth|Mars|Neptune|Jupiter spins once in just under ten hours.
 H|What is the largest moon of Saturn?|Titan|Europa|Ganymede|Triton|Titan has a thick atmosphere and lakes of methane.
 H|Who is often called the first computer programmer?|Ada Lovelace|Grace Hopper|Alan Turing|Charles Babbage|She wrote notes on Babbage's Analytical Engine in 1843.
@@ -316,7 +316,7 @@ H|Who created the detective Hercule Poirot?|Agatha Christie|Dorothy L. Sayers|P.
 X|Who painted Las Meninas?|Diego Velázquez|Francisco Goya|El Greco|Pablo Picasso|Picasso later painted dozens of variations on it.
 X|Who wrote the Divine Comedy?|Dante Alighieri|Petrarch|Boccaccio|Virgil|Virgil appears in it as Dante's guide.
 X|Which French author wrote In Search of Lost Time?|Marcel Proust|Gustave Flaubert|Émile Zola|Victor Hugo|A madeleine dipped in tea sets off its most famous memory.
-X|Which architect designed the unfinished Sagrada Família?|Antoni Gaudí|Le Corbusier|Santiago Calatrava|Oscar Niemeyer|Gaudí took over the Barcelona church in 1883.
+X|Which architect is most closely linked with the Sagrada Família in Barcelona?|Antoni Gaudí|Le Corbusier|Santiago Calatrava|Oscar Niemeyer|He took over in 1883. Building work was still going on in 2026.
 X|What is the painting technique of heavy light and dark contrast called?|Chiaroscuro|Sfumato|Impasto|Trompe l'oeil|Caravaggio was one of its great masters.` };
 
 const DIFF = { E: 'easy', M: 'medium', H: 'hard', X: 'expert' };
@@ -331,3 +331,58 @@ const parse = (cat, line) => {
   return { ...q, fmt: 'mc', text: f[1], opts: f.slice(2, 6).map((t, i) => ({ t, ok: !i })) };
 };
 export const BANK = Object.entries(RAW).flatMap(([c, t]) => t.trim().split('\n').map(l => parse(c, l)));
+
+// Questions checked against an independent source on 30 December 2026: [source, link, how the question starts].
+// Everything not listed here is still unverified.
+const CHECKED = [
+  ["NASA planetary fact sheet", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/", ["Jupiter is the largest planet", "Known moons", "Which planet spins on its side", "Venus takes longer", "Diameter at the equator", "Which planet has the shortest day"]],
+  ["Wikipedia, Space Race", "https://en.wikipedia.org/wiki/Space_Race", ["Who was the first human in space", "Year of launch or landing", "Which dog was the first animal to orbit"]],
+  ["Wikipedia, science misconceptions", "https://en.wikipedia.org/wiki/List_of_common_misconceptions_about_science,_technology,_and_mathematics", ["The Great Wall of China is easily seen", "Bulls are enraged"]],
+  ["Wikipedia, chemical elements", "https://en.wikipedia.org/wiki/List_of_chemical_elements", ["What is the chemical symbol for gold", "Which element has the chemical symbol W", "Atomic number", "Melting point", "Which metal is liquid", "Which is the lightest metal"]],
+  ["Cleveland Clinic", "https://health.clevelandclinic.org/how-many-bones-does-a-baby-have", ["Bones in the body"]],
+  ["Wikipedia, FIFA World Cup", "https://en.wikipedia.org/wiki/FIFA_World_Cup", ["Which country won the 1966", "Brazil played at every men", "Which country won the first football World Cup"]],
+  ["National Football Museum", "https://nationalfootballmuseum.com/?p=51707", ["Who scored a hat-trick in the 1966"]],
+  ["Wikipedia, Summer Olympic Games", "https://en.wikipedia.org/wiki/Summer_Olympic_Games", ["Which city hosted the 2012", "In which city were the first modern Olympics"]],
+  ["Wikipedia, Netball", "https://en.wikipedia.org/wiki/Netball", ["Players on court or pitch"]],
+  ["Rugby World", "https://www.rugbyworld.com/?p=136012", ["Points for the score"]],
+  ["Wikipedia, animal names", "https://en.wikipedia.org/wiki/List_of_animal_names", ["What do you call a baby kangaroo", "What is a group of lions", "What is a female fox", "A 'murmuration'", "What is a group of owls"]],
+  ["Taylor and Wedel, arXiv", "https://arxiv.org/pdf/1209.5439", ["Neck bones"]],
+  ["Guinness World Records", "https://www.guinnessworldrecords.com/world-records/77983-densest-fur", ["Which mammal has the densest fur"]],
+  ["Wikipedia, time zones", "https://en.wikipedia.org/wiki/List_of_time_zones_by_country", ["Counting overseas territories"]],
+  ["NOAA", "https://coast.noaa.gov/data/docs/states/shorelines.pdf", ["Which US state has the longest coastline"]],
+  ["Wikipedia, arts misconceptions", "https://en.wikipedia.org/wiki/List_of_common_misconceptions_about_arts_and_culture", ["Frankenstein is the name", "Which composer went on writing"]],
+  ["National Geographic", "https://www.nationalgeographic.com/culture/article/sagrada-familia-barcelona-tower-complete", ["Which architect is most closely"]],
+  ["Wikipedia, Best Picture", "https://en.wikipedia.org/wiki/Academy_Award_for_Best_Picture", ["Which film was the first to win"]],
+  ["Wikipedia, English monarchs", "https://en.wikipedia.org/wiki/List_of_English_monarchs", ["Henry VIII had six wives"]]];
+for (const [src, url, starts] of CHECKED) for (const t of starts) for (const q of BANK) if (q.text.startsWith(t)) Object.assign(q, { src, url });
+
+// News round. Same formats, then |source|link|date reported|last day to show it.
+// Expired questions drop out by themselves, so refresh this list rather than letting it run dry.
+const NEWS_RAW = `
+E|Which country won the 2026 men's football World Cup?|Spain|Argentina|France|England|Spain beat Argentina 1–0 in the final for their second title.|NBC|https://www.nbcboston.com/world-cup/spain-argentina-final-messi-yamal-score/|2026-07-19|2027-03-31
+E|Which country won the 2026 Eurovision Song Contest?|Bulgaria|Israel|Romania|Austria|It was Bulgaria's first win.|News On AIR|https://newsonair.gov.in/bulgaria-win-eurovision-song-contest-2026-in-vienna-austria/|2026-05-17|2027-03-31
+E|Who won BBC Sports Personality of the Year for 2026?|Harry Kane|Jude Bellingham|Rory McIlroy|Amy Hunt|Kane also won the Ballon d'Or that year.|ESPN|https://www.espn.com/soccer/story/_/id/50770391/harry-kane-bbc-spoty-2026|2026-12-13|2027-03-31
+E|Which country won the most golds at the 2026 Winter Olympics?|Norway|United States|Italy|Germany|Norway's 18 golds were a record for one Winter Games.|CBS News|https://www.cbsnews.com/news/olympic-medal-count-2026-winter-games|2026-02-22|2027-03-31
+E|Which Caribbean country did the US military strike in late December 2026?|Cuba|Haiti|Jamaica|Dominican Republic|The US president called Cuban weapons a threat. The UN chief and some US allies condemned the strike.|Yahoo News|https://www.yahoo.com/news/world/articles/latest-news-bulletin-december-29th-170026003.html|2026-12-29|2027-01-31
+E|F|The Artemis II astronauts landed on the Moon in 2026.|They flew around it and came home. They did not land.|Pittsburgh Post-Gazette|https://www.post-gazette.com/news/science/2026/04/10/artemis-ii-splashdown-pacific-ocean/stories/202604100043|2026-04-10|2027-03-31
+E|T|England finished third at the 2026 men's World Cup.|They beat France 6–4 in the third-place play-off.|allAfrica|https://allafrica.com/stories/202607210766.html|2026-07-21|2027-03-31
+E|^|Goals at the 2026 World Cup|Lionel Messi|8|Kylian Mbappé|10|goals|Mbappé became the first player to win the Golden Boot twice.|Sky Sports|https://www.skysports.com/football/news/11095/13564837|2026-07-20|2027-03-31
+M|Who won the 2026 Formula 1 drivers' title?|Kimi Antonelli|Max Verstappen|George Russell|Lando Norris|It was only his second season in Formula 1.|Crash.net|https://www.crash.net/f1/results/1112212/1/formula-1-2026-final-world-championship-standings|2026-12-06|2027-03-31
+M|Which country hosted the COP31 climate conference in November 2026?|Turkey|Australia|Brazil|Egypt|It was held in the city of Antalya.|United Nations|https://www.un.org/en/climatechange/cop31|2026-11-22|2027-03-31
+M|Who scored the winning goal in the 2026 World Cup final?|Ferran Torres|Mikel Merino|Lamine Yamal|Rodri|He scored in the 106th minute, in extra time.|NBC|https://www.nbcboston.com/world-cup/spain-argentina-final-messi-yamal-score/|2026-07-19|2027-03-31
+M|Which Nordic country did a Russian missile cross into in December 2026?|Finland|Norway|Sweden|Denmark|Russia's president blamed a technical malfunction.|NPR|https://www.npr.org/sections/world/|2026-12-29|2027-01-31
+M|What was Oxford's Word of the Year for 2026?|Slopaganda|Doomerism|Microdrama|Post-literate|It means low-quality propaganda made with AI.|Wisevoter|https://wisevoter.com/world/2026/12/08/dictionaries-name-2026-words-of-the-year|2026-12-08|2027-03-31
+M|Which film won Best Picture at the 98th Academy Awards?|One Battle After Another|Sinners|Hamnet|Marty Supreme|Sinners had gone in with a record 16 nominations.|Wikipedia|https://en.wikipedia.org/wiki/Academy_Award_for_Best_Picture|2026-03-15|2027-03-10
+M|What was the title of the song that won Eurovision 2026?|Bangaranga|Michelle|Choke Me|Wasted Love|Dara performed it for Bulgaria.|PBS|https://www.pbs.org/newshour/arts/bulgaria-wins-the-70th-eurovision-song-contest-with-bangaranga|2026-05-16|2027-03-31
+M|T|The Artemis II crew travelled further from Earth than any humans before them.|They broke a record set by Apollo 13 in 1970.|NASA|https://www.nasa.gov/news-release/nasa-welcomes-record-setting-artemis-ii-moonfarers-back-to-earth/|2026-04-10|2027-03-31
+M|F|COP31 ended with every country agreeing its main climate deal.|It closed two days late with no consensus on an overall outcome.|United Nations|https://www.un.org/en/climatechange/cop31|2026-11-22|2027-03-31
+M|^|Medals at the 2026 Winter Olympics|Norway|41|United States|33|medals|Norway's total was also a record.|NBC Olympics|https://www.nbcolympics.com/post/329001|2026-02-22|2027-03-31
+H|Who was appointed caretaker UN Secretary-General in December 2026?|Catherine Pollard|Rebeca Grynspan|Amina Mohammed|Michelle Bachelet|Her two-month term was set to begin on 1 January 2027.|UN News|https://news.un.org/en/story/2026/12/1169065|2026-12-23|2027-02-28
+H|Who won the 2026 Nobel Prize in Literature?|Anne Carson|Margaret Atwood|Han Kang|László Krasznahorkai|The Canadian writer draws heavily on the classical world.|The New Times|https://www.newtimes.co.rw/article/39778/news/international/who-are-the-nobel-prize-winners-of-2026/amp|2026-10-18|2027-03-31
+H|Who won the 2026 Nobel Peace Prize?|Navi Pillay|Malala Yousafzai|Graça Machel|Mary Robinson|She is a South African jurist and former international judge.|The New Times|https://www.newtimes.co.rw/article/39778/news/international/who-are-the-nobel-prize-winners-of-2026/amp|2026-10-18|2027-03-31
+H|Who won the 2026 Booker Prize with The End of Everything?|M. John Harrison|David Szalay|Ian McEwan|Kiran Desai|He was 81 and known for science fiction.|The Booker Prizes|https://thebookerprizes.com/booker-prize|2026-11-09|2027-03-31
+H|Who commanded the Artemis II mission around the Moon?|Reid Wiseman|Victor Glover|Christina Koch|Jeremy Hansen|All four of these astronauts were on board.|NASA|https://www.nasa.gov/?p=983177|2026-04-10|2027-03-31
+H|Who won the Golden Ball for best player at the 2026 World Cup?|Rodri|Kylian Mbappé|Lionel Messi|Jude Bellingham|He plays in midfield for Spain.|allAfrica|https://allafrica.com/stories/202607210766.html|2026-07-21|2027-03-31
+X|The 2026 Nobel Prize in Physics honoured the detection of which particles from space?|Neutrinos|Muons|Positrons|Gravitons|The IceCube observatory at the South Pole found them.|Muslim Network TV|https://www.muslimnetwork.tv/nobel-prizes-honor-advances-in-science-literature-and-justice/|2026-10-06|2027-03-31
+X|In 2026 Kimi Antonelli became the first Italian F1 champion since which year?|1953|1964|1979|1988|He won ten races for Mercedes.|Crash.net|https://www.crash.net/f1/results/1112212/1/formula-1-2026-final-world-championship-standings|2026-12-06|2027-03-31`;
+export const NEWS = NEWS_RAW.trim().split('\n').map(l => { const f = l.split('|'), [src, url, date, until] = f.splice(-4); return { ...parse('news', f.join('|')), src, url, date, until }; });

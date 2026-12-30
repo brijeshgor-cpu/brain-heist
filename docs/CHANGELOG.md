@@ -1,4 +1,6 @@
 # Changelog
+## 0.3.0, 30 December 2026
+News round: 26 dated questions with links and expiry dates, plus an on/off setting. First fact-check: 40 of 300 checked, 8 corrected. Sources shown on the answer screen.
 ## 0.2.0, 30 December 2026
 Illustrated guide with section links, worked scoring example, all 12 powers and tips. Opens from Home or from the ? button during a run. First-time players get a three-step briefing.
 ## 0.1.0, 30 December 2026

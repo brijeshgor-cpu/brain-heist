@@ -57,6 +57,7 @@ const IC = {
   food: '<path d="M5 2h2v7h1V2h2v9c0 1-1 2-2 2v9H6v-9c-1 0-2-1-2-2V2zm10 0c3 0 5 4 5 8 0 2-1 4-3 4v8h-3V2z"/>',
   nature: '<path d="M21 2C9 2 3 7 3 14c0 2 .5 3 1 4l-2 3 2 1 2-3c9 2 15-4 15-17zM7 16c2-5 5-8 9-10-3 3-6 6-7 11z"/>',
   space: '<path d="M12 6a6 6 0 0 1 6 5c3-2 4-4 3.500-5S18 5 15 6a7 7 0 0 0-3 0zM6 12a6 6 0 0 0 9 5.200C9 20 3 21 2 19s2-5 4-7zm6-6a6 6 0 0 0-5.500 8C11 13 15 10.500 17.500 9.500A6 6 0 0 0 12 6zm-2 11.700a6 6 0 0 0 8-6c-2 2-5 4.500-8 6z"/>',
+  news: '<path d="M2 3h16v14h2V7h2v12c0 1-1 2-2 2H4c-1 0-2-1-2-2zm3 3v5h5V6zm7 0v2h4V6zm0 3v2h4V9zm-7 4v2h11v-2zm0 3v2h11v-2z"/>',
   arts: '<path d="M2 4c4-1 7 0 9 2v15c-2-2-5-3-9-2zm20 0c-4-1-7 0-9 2v15c2-2 5-3 9-2z"/>' };
 export const catIcon = c => svg('0 0 24 24', IC[c], 'class="ci" fill="currentColor"');
 
