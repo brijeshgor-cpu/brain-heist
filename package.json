@@ -1,0 +1,2 @@
+{ "name": "brain-heist", "version": "0.1.0", "private": true, "type": "module",
+  "scripts": { "test": "node --test test/*.test.js", "simulate": "node tools/simulate.js", "build": "node tools/build.js" } }

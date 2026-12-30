@@ -1,0 +1,31 @@
+4000 runs per profile
+
+casual       questions  29.3 | reach st3 92.4% st6 59.4% st10 14.1% | win 7.2% | score p10/50/90 850 6475 24175 | risks 0.3 won 78.0%
+average      questions  39.2 | reach st3 98.3% st6 85.2% st10 44.6% | win 31.0% | score p10/50/90 3800 18977 43500 | risks 1.4 won 78.0%
+experienced  questions  43.1 | reach st3 99.4% st6 92.9% st10 68.7% | win 57.2% | score p10/50/90 9575 34900 64600 | risks 3.5 won 81.7%
+expert       questions  43.3 | reach st3 99.8% st6 97.6% st10 86.4% | win 80.6% | score p10/50/90 23600 55750 95750 | risks 5.9 won 86.1%
+risk-averse  questions  38.9 | reach st3 98.4% st6 86.7% st10 48.9% | win 34.3% | score p10/50/90 4050 18975 39907 | risks 0
+aggressive   questions  33.4 | reach st3 96.9% st6 64.7% st10 14.0% | win 7.1% | score p10/50/90 900 7776 31850 | risks 5.3 won 61.2%
+
+Experienced player: mean / median / win rate
+ doors mixed    36035 / 33863 / 56.4%
+ doors safe     34435 / 34000 / 76.8%
+ doors greedy   14302 / 8904 / 6.3%
+ risk  never    31911 / 31650 / 65.9%
+ risk  ev       36598 / 34700 / 57.5%
+ risk  always   29692 / 24550 / 31.6%
+
+Power value: runs where it was taken by random choice (experienced), mean score and win rate vs all runs
+ all runs with 4+ powers 37308 50.6%
+  insideman     n  4723  score ×0.98 52.3%
+  cleanslate    n  4628  score ×1.04 54.8%
+  safecracker   n  4474  score ×0.99 53.5%
+  insurance     n  4516  score ×0.96 49.2%
+  jack          n  4415  score ×1.06 48.2%
+  doubleagent   n  3363  score ×0.94 47.8%
+  specialist    n  3237  score ×1.04 46.3%
+  laststand     n  3198  score ×0.98 47.3%
+  secondchance  n  3462  score ×1.03 54.4%
+  extralife     n  1723  score ×0.82 47.8%
+  risktaker     n  1653  score ×1.11 43.2%
+  compound      n   515  score ×1.11 44.3%

@@ -1,0 +1,5 @@
+phone won room 10 steps 140 banked 62244 powers 7
+small lost room 2 steps 31 banked 600 powers 1
+ipad won room 10 steps 162 banked 73088 powers 8
+desk lost room 2 steps 37 banked 500 powers 1
+page errors 0 [] overflows 0

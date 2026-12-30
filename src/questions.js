@@ -1,0 +1,333 @@
+// Starter bank. One line per question, compact so it is easy to review and correct.
+//   Multiple choice   D|question|right|wrong|wrong|wrong|why
+//   True or false     D|T or F|statement|why
+//   Higher or lower   D|^|what is measured|A|A value|B|B value|unit|why
+// D = E easy, M medium, H hard, X expert.
+export const CATS = {
+  geography: 'Geography', history: 'History', science: 'Science', sport: 'Sport', screen: 'Film and TV',
+  music: 'Music', food: 'Food and drink', nature: 'Nature', space: 'Space and tech', arts: 'Books and art' };
+
+const RAW = {
+geography: `
+E|What is the capital of Australia?|Canberra|Sydney|Melbourne|Perth|Canberra was purpose-built as a compromise between Sydney and Melbourne.
+E|Which is the largest ocean on Earth?|Pacific|Atlantic|Indian|Arctic|The Pacific covers more area than all the land on Earth combined.
+E|Which country is famously shaped like a boot?|Italy|Greece|Portugal|Croatia|The toe of the boot points at Sicily.
+E|Which river runs through central London?|Thames|Severn|Mersey|Trent|The Thames rises in Gloucestershire and meets the North Sea past London.
+E|Which desert covers much of North Africa?|Sahara|Gobi|Kalahari|Atacama|The Sahara is the largest hot desert in the world.
+E|T|Iceland's capital, Reykjavik, is further north than Edinburgh.|Reykjavik sits at about 64 degrees north, Edinburgh at about 56.
+E|F|The Great Barrier Reef lies off the west coast of Australia.|It runs along the north-east coast, off Queensland.
+E|^|Height of the mountain|Ben Nevis|1345|Mont Blanc|4806|m|Mont Blanc is more than three times the height of Ben Nevis.
+E|^|Land borders with other countries|Germany|9|Portugal|1|neighbours|Portugal borders only Spain.
+M|What is the capital of Canada?|Ottawa|Toronto|Montreal|Vancouver|Queen Victoria chose Ottawa as capital in 1857.
+M|Which two countries share the island of Hispaniola?|Haiti and the Dominican Republic|Cuba and Jamaica|Trinidad and Tobago|Barbados and Grenada|Haiti has the western third, the Dominican Republic the rest.
+M|Which strait separates Spain from Morocco?|Gibraltar|Bosphorus|Hormuz|Dover|At its narrowest the Strait of Gibraltar is about 14 km across.
+M|Which city stands on both Europe and Asia?|Istanbul|Athens|Cairo|Tbilisi|The Bosphorus splits Istanbul between the two continents.
+M|T|Africa has more countries than the European Union has members.|Africa has 54 UN member states; the EU has 27.
+M|F|Brazil shares a border with every other country in South America.|Chile and Ecuador do not touch Brazil.
+M|F|The Dead Sea is part of the Mediterranean.|It is a landlocked salt lake between Israel, the West Bank and Jordan.
+M|^|Length of the river|River Severn|354|River Rhine|1230|km|The Severn is Britain's longest river, but the Rhine is over three times longer.
+M|^|Height of the mountain|Kilimanjaro|5895|Mount Fuji|3776|m|Kilimanjaro is Africa's highest mountain.
+H|What is the capital of Kazakhstan?|Astana|Almaty|Tashkent|Bishkek|The capital moved from Almaty in 1997. It was called Nur-Sultan from 2019 to 2022.
+H|Which country is completely surrounded by South Africa?|Lesotho|Eswatini|Botswana|Namibia|Eswatini also borders Mozambique, so only Lesotho is enclosed.
+H|Lake Titicaca lies on the border of Peru and which other country?|Bolivia|Chile|Ecuador|Colombia|Titicaca is about 3,800 metres above sea level.
+H|Which is the largest island in the Mediterranean?|Sicily|Sardinia|Cyprus|Crete|Sicily narrowly beats Sardinia.
+H|What is the capital of the Maldives?|Malé|Colombo|Victoria|Port Louis|Malé is one of the most densely populated cities in the world.
+H|Which US state has the longest coastline?|Alaska|Florida|California|Hawaii|Alaska's coast is longer than all the other states' put together.
+H|The ancient city of Petra is in which country?|Jordan|Egypt|Syria|Lebanon|The Nabataeans carved Petra into rose-coloured sandstone.
+X|Counting overseas territories, which country spans the most time zones?|France|Russia|United States|China|France covers 12, one more than Russia. China officially uses just one.
+X|Which two countries in the world are doubly landlocked?|Liechtenstein and Uzbekistan|Switzerland and Nepal|Austria and Mongolia|Andorra and Bhutan|Every neighbour of both countries is itself landlocked.
+X|Ouagadougou is the capital of which country?|Burkina Faso|Mali|Niger|Togo|Burkina Faso was called Upper Volta until 1984.
+X|Which river flows through Baghdad?|Tigris|Euphrates|Jordan|Karun|The Euphrates runs to the west, through Fallujah.
+X|In which country is the Atacama Desert mainly found?|Chile|Peru|Bolivia|Argentina|Parts of the Atacama are among the driest places on Earth.`,
+history: `
+E|In which year did the Second World War end?|1945|1918|1939|1950|Germany surrendered in May and Japan in September.
+E|Which queen reigned over Britain from 1837 to 1901?|Victoria|Elizabeth I|Anne|Mary II|Victoria's reign lasted more than 63 years.
+E|Which wall came down in 1989?|The Berlin Wall|Hadrian's Wall|The Great Wall of China|The Western Wall|It had divided East and West Berlin since 1961.
+E|Who was the first President of the United States?|George Washington|Abraham Lincoln|Thomas Jefferson|John Adams|Washington took office in 1789.
+E|Which ship sank on its maiden voyage in April 1912?|Titanic|Lusitania|Mary Rose|Bismarck|Titanic struck an iceberg on its way to New York.
+E|T|Henry VIII had six wives.|Two were called Anne and three were called Catherine.
+E|F|The Great Fire of London was in 1066.|The fire was in 1666. The Norman Conquest was in 1066.
+E|^|Year it began|First World War|1914|French Revolution|1789|year|The French Revolution came 125 years earlier.
+E|^|Year it happened|Battle of Hastings|1066|Magna Carta sealed|1215|year|King John sealed Magna Carta at Runnymede.
+M|Who was the UK's first female Prime Minister?|Margaret Thatcher|Theresa May|Barbara Castle|Nancy Astor|Thatcher held office from 1979 to 1990.
+M|The Rosetta Stone helped scholars to read which writing?|Egyptian hieroglyphs|Cuneiform|Runes|Linear A|It carries one decree in hieroglyphs, Demotic and Ancient Greek.
+M|Which volcano buried Pompeii?|Vesuvius|Etna|Stromboli|Santorini|Vesuvius erupted in AD 79.
+M|Nelson was killed at which battle?|Trafalgar|Waterloo|The Nile|Copenhagen|Trafalgar was fought off Spain in October 1805.
+M|T|Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.|The pyramid went up about 2,500 years before her. Apollo 11 came about 2,000 after.
+M|F|Napoleon was finally defeated at the Battle of Austerlitz.|Austerlitz was one of his greatest wins. Waterloo finished him.
+M|T|Oxford University was teaching students before the Aztecs founded Tenochtitlan.|Teaching at Oxford dates from about 1096, Tenochtitlan from about 1325.
+M|^|Year it happened|Gunpowder Plot|1605|Spanish Armada|1588|year|The Armada sailed in Elizabeth I's reign, the plot was in James I's.
+M|^|Year it fell|Western Roman Empire|476|Constantinople|1453|year|The eastern empire outlived the western one by almost a thousand years.
+H|Who was the last Tsar of Russia?|Nicholas II|Alexander III|Peter III|Ivan V|Nicholas abdicated in March 1917.
+H|Which treaty formally ended the First World War between Germany and the Allies?|Versailles|Utrecht|Ghent|Westphalia|It was signed on 28 June 1919.
+H|Which English king was found under a Leicester car park in 2012?|Richard III|Henry I|Edward II|John|Richard died at Bosworth in 1485.
+H|Which prison was stormed in Paris on 14 July 1789?|The Bastille|The Conciergerie|Château d'If|La Santé|France still marks the date as its national day.
+H|Which civilisation built Machu Picchu?|Inca|Maya|Aztec|Olmec|It was built in the 15th century, high in the Peruvian Andes.
+H|Who led the Soviet Union during the Cuban Missile Crisis?|Nikita Khrushchev|Joseph Stalin|Leonid Brezhnev|Mikhail Gorbachev|Khrushchev agreed to withdraw the missiles in October 1962.
+H|Which city was the capital of the Byzantine Empire?|Constantinople|Ravenna|Antioch|Thessaloniki|The city is now Istanbul.
+X|The Peace of Westphalia ended which war in 1648?|The Thirty Years' War|The Hundred Years' War|The Wars of the Roses|The Seven Years' War|It is often cited as a starting point for modern state sovereignty.
+X|Who was the English king at the Battle of Agincourt?|Henry V|Edward III|Richard II|Henry VI|The battle was fought on St Crispin's Day, 1415.
+X|Which Carthaginian general crossed the Alps with elephants?|Hannibal|Hasdrubal|Hamilcar|Mago|He invaded Italy in 218 BC during the Second Punic War.
+X|Which Mongol ruler founded China's Yuan dynasty?|Kublai Khan|Genghis Khan|Ögedei Khan|Batu Khan|Kublai was a grandson of Genghis.
+X|The Defenestration of 1618, which sparked a major war, took place in which city?|Prague|Vienna|Warsaw|Budapest|Two imperial governors and a secretary were thrown from a castle window and survived.`,
+science: `
+E|What is the chemical symbol for gold?|Au|Ag|Go|Gd|It comes from the Latin word aurum.
+E|Which gas do plants take in for photosynthesis?|Carbon dioxide|Oxygen|Nitrogen|Hydrogen|They release oxygen as a by-product.
+E|What is H2O better known as?|Water|Salt|Bleach|Ammonia|Two hydrogen atoms are joined to one oxygen atom.
+E|Which organ pumps blood around the body?|Heart|Liver|Lungs|Kidneys|An adult heart beats around 100,000 times a day.
+E|Which scientist is linked with a falling apple and gravity?|Isaac Newton|Albert Einstein|Charles Darwin|Marie Curie|The apple tree at Woolsthorpe Manor in Lincolnshire can still be visited.
+E|T|Sound travels faster in water than in air.|It is more than four times faster in water.
+E|F|Humans normally have 24 pairs of ribs.|Most people have 12 pairs, making 24 ribs.
+E|^|Atomic number|Helium|2|Carbon|6|protons|The atomic number counts the protons in each atom.
+E|^|Bones in the body|Newborn baby|270|Adult|206|bones, about|Many of a baby's bones fuse as it grows.
+M|What is the hardest natural mineral?|Diamond|Quartz|Topaz|Corundum|Diamond scores 10 on the Mohs scale.
+M|Which part of the cell is known for producing energy?|Mitochondrion|Nucleus|Ribosome|Golgi body|Mitochondria carry a small amount of their own DNA.
+M|Who discovered penicillin in 1928?|Alexander Fleming|Louis Pasteur|Edward Jenner|Joseph Lister|Fleming noticed mould killing bacteria on a forgotten dish.
+M|What is the most abundant gas in Earth's atmosphere?|Nitrogen|Oxygen|Argon|Carbon dioxide|Air is about 78% nitrogen and 21% oxygen.
+M|T|A bolt of lightning is hotter than the surface of the Sun.|Lightning can reach about 30,000°C, the Sun's surface about 5,500°C.
+M|F|Diamonds are made of silicon.|Diamond is pure carbon, like graphite.
+M|F|Venus fly traps get all of their energy from insects.|They photosynthesise. Insects mainly supply nitrogen and other nutrients.
+M|^|Boiling point at sea level|Water|100|Ethanol|78|°C|Distilling alcohol relies on this difference.
+M|^|Melting point|Lead|327|Iron|1538|°C|Lead's low melting point is why the Romans could cast it so easily.
+H|Which element has the chemical symbol W?|Tungsten|Tin|Vanadium|Zirconium|The W comes from its other name, wolfram.
+H|Which blood type is known as the universal red cell donor?|O negative|AB positive|A positive|B negative|O negative cells carry no A, B or RhD antigens.
+H|What does the Richter scale measure?|Earthquake magnitude|Wind speed|Acidity|Hurricane damage|Charles Richter developed it in California in 1935.
+H|Which vitamin does skin make in sunlight?|Vitamin D|Vitamin C|Vitamin K|Vitamin A|UVB light starts the process.
+H|What is the smallest bone in the human body?|Stapes|Femur|Patella|Coccyx|The stapes, or stirrup, sits in the middle ear.
+H|Which metal is liquid at room temperature?|Mercury|Lithium|Sodium|Zinc|Mercury freezes at about minus 39°C.
+H|Who published the first widely recognised periodic table, in 1869?|Dmitri Mendeleev|Antoine Lavoisier|John Dalton|Niels Bohr|He left gaps for elements that had not been found yet.
+X|What is the SI unit of electrical capacitance?|Farad|Henry|Tesla|Weber|It is named after Michael Faraday.
+X|Which particle did James Chadwick discover in 1932?|Neutron|Electron|Proton|Positron|He won the Nobel Prize in Physics for it in 1935.
+X|Who gave his name to the uncertainty principle?|Werner Heisenberg|Erwin Schrödinger|Paul Dirac|Wolfgang Pauli|You cannot know a particle's exact position and momentum at once.
+X|Which is the lightest metal?|Lithium|Aluminium|Magnesium|Titanium|Lithium is light enough to float on oil.
+X|Absolute zero is roughly which temperature?|−273°C|−100°C|−459°C|−373°C|It is minus 459 in Fahrenheit, which catches people out.`,
+sport: `
+E|How many players from one side are on the pitch at the start of a football match?|11|10|12|15|Fifteen a side is rugby union.
+E|At which venue is the Wimbledon Championships' main court found?|All England Club|Queen's Club|Roland Garros|Flushing Meadows|Wimbledon was first held in 1877.
+E|Which country won the 1966 football World Cup?|England|Brazil|West Germany|Italy|England beat West Germany 4–2 after extra time.
+E|How many rings are on the Olympic flag?|Five|Four|Six|Seven|They stand for the five inhabited continents.
+E|In which sport might you score a hole in one?|Golf|Croquet|Snooker|Bowls|It means holing the ball with the tee shot.
+E|T|A marathon is just over 26 miles long.|The official distance is 26 miles 385 yards.
+E|F|A snooker table has eight pockets.|It has six: four corners and two middles.
+E|^|Players on court or pitch, one team|Netball|7|Basketball|5|players|Both games were created in the 1890s.
+E|^|Points for the score|Rugby union try|5|Rugby union drop goal|3|points|A try was worth only three points until 1971.
+M|What is the maximum break in snooker without fouls?|147|155|180|170|It takes 15 reds, 15 blacks and all the colours.
+M|Which football club plays home matches at Anfield?|Liverpool|Everton|Leeds United|Newcastle United|Everton played at Anfield first, until 1892.
+M|Which city hosted the 2012 Summer Olympics?|London|Beijing|Rio de Janeiro|Athens|London was the first city to host the Games three times.
+M|In tennis, what is a score of 40–40 called?|Deuce|Love|Advantage|Rally|A player then needs two points in a row to win the game.
+M|T|A cricket over is six legal deliveries.|Eight-ball overs were used in Australia until the late 1970s.
+M|F|The Tour de France leader wears a green jersey.|The overall leader wears yellow. Green is for points.
+M|T|Brazil played at every men's football World Cup of the 20th century.|They are the only country to have done so.
+M|^|Height from the ground|Basketball hoop|305|Football crossbar|244|cm|A hoop is 10 feet up, a crossbar 8 feet.
+M|^|Highest possible score|Three darts|180|Ten-pin bowling game|300|points|A perfect bowling game is twelve strikes in a row.
+H|Who won the men's 100 metres at the 2008, 2012 and 2016 Olympics?|Usain Bolt|Yohan Blake|Justin Gatlin|Asafa Powell|He also won the 200 metres at all three Games.
+H|Which horse won the Grand National three times in the 1970s?|Red Rum|Shergar|Desert Orchid|Arkle|Red Rum won in 1973, 1974 and 1977.
+H|Which country invented the sport of judo?|Japan|China|South Korea|Thailand|Jigoro Kano founded it in 1882.
+H|The Ryder Cup is contested by Europe and which other side?|United States|Rest of the World|Australia|Asia|Great Britain played alone until Ireland and then Europe joined.
+H|Which boxer beat George Foreman in the 'Rumble in the Jungle'?|Muhammad Ali|Joe Frazier|Ken Norton|Sonny Liston|The fight was held in Kinshasa in October 1974.
+H|How many events are in a heptathlon?|Seven|Five|Eight|Ten|Hepta is Greek for seven.
+H|Who scored a hat-trick in the 1966 World Cup final?|Geoff Hurst|Bobby Charlton|Martin Peters|Jimmy Greaves|It was the only men's final hat-trick until 2022.
+X|Which country won the first football World Cup in 1930?|Uruguay|Argentina|Brazil|Italy|Uruguay were also the hosts, beating Argentina 4–2.
+X|What was Don Bradman's Test batting average?|99.94|100.00|89.74|96.40|He needed four runs in his last innings and was out for nought.
+X|In which city were the first modern Olympics held in 1896?|Athens|Paris|London|Rome|Paris followed in 1900.
+X|Who broke the four-minute mile in 1954?|Roger Bannister|Chris Chataway|John Landy|Sebastian Coe|Bannister ran 3:59.4 at Iffley Road, Oxford.
+X|In fencing, which weapon scores with the edge as well as the point?|Sabre|Foil|Épée|Rapier|The sabre target is everything above the waist, apart from the hands.`,
+screen: `
+E|Which wizard goes to school at Hogwarts?|Harry Potter|Gandalf|Merlin|Rincewind|The first film came out in 2001.
+E|What kind of animal is Shrek's talkative friend?|Donkey|Dragon|Horse|Goat|Eddie Murphy voiced him.
+E|In which TV soap would you find the Queen Vic pub?|EastEnders|Coronation Street|Emmerdale|Hollyoaks|The Rovers Return is the pub in Coronation Street.
+E|Which film series features a DeLorean time machine?|Back to the Future|Terminator|Bill and Ted|Men in Black|The car has to reach 88 miles per hour.
+E|What is the name of the cowboy in Toy Story?|Woody|Buzz|Rex|Hamm|Tom Hanks provides his voice.
+E|T|The TARDIS in Doctor Who looks like a police box.|The name stands for Time And Relative Dimension In Space.
+E|F|Darth Vader first appears in a Star Trek film.|He is from Star Wars.
+E|^|Year of release|Jurassic Park|1993|Jaws|1975|year|Steven Spielberg directed both.
+E|^|Year of release|Titanic|1997|Avatar|2009|year|James Cameron directed both.
+M|Who directed Psycho and The Birds?|Alfred Hitchcock|Stanley Kubrick|Orson Welles|Billy Wilder|Hitchcock was born in Leytonstone, London.
+M|In Fawlty Towers, where is the waiter Manuel from?|Barcelona|Madrid|Lisbon|Seville|Only twelve episodes of the show were made.
+M|Which actor played the Joker in The Dark Knight?|Heath Ledger|Jack Nicholson|Joaquin Phoenix|Jared Leto|Ledger won a posthumous Oscar for the role.
+M|Which chemistry teacher becomes a drug maker in Breaking Bad?|Walter White|Jesse Pinkman|Saul Goodman|Hank Schrader|Bryan Cranston played him.
+M|T|The first James Bond film was Dr. No.|Sean Connery starred in it in 1962.
+M|F|Snow White was the second full-length animated film Disney released.|It was the first, in 1937.
+M|F|The Simpsons live at 124 Conch Street.|They live at 742 Evergreen Terrace. SpongeBob lives on Conch Street.
+M|^|Oscars won|Ben-Hur (1959)|11|The Godfather|3|Oscars|Ben-Hur shares the record of 11 with two later films.
+M|^|Episodes made|Fawlty Towers|12|Friends|236|episodes|Friends ran for ten seasons.
+H|Which film won Best Picture after La La Land was read out by mistake?|Moonlight|Arrival|Lion|Fences|The presenters had been given the wrong envelope.
+H|Who composed the music for Star Wars, Jaws and E.T.?|John Williams|Hans Zimmer|Ennio Morricone|Danny Elfman|He won an Oscar for each of the three.
+H|What is the name of the hotel in The Shining?|The Overlook|The Bates|The Continental|The Grand Budapest|Stephen King was inspired by a stay at the Stanley Hotel in Colorado.
+H|Which country does the film Parasite, a 2020 Best Picture winner, come from?|South Korea|Japan|China|Taiwan|It was the first film not in English to win Best Picture.
+H|Who played Ellen Ripley in Alien?|Sigourney Weaver|Linda Hamilton|Jamie Lee Curtis|Jodie Foster|Ridley Scott directed the 1979 film.
+H|In Blackadder Goes Forth, which war is the setting?|First World War|Crimean War|Boer War|Second World War|The final scene goes over the top in 1917.
+H|In Citizen Kane, what is 'Rosebud'?|A sledge|A horse|A boat|A rose garden|It is Kane's last word and the film's central mystery.
+X|Who directed Seven Samurai?|Akira Kurosawa|Yasujiro Ozu|Hayao Miyazaki|Kenji Mizoguchi|The Magnificent Seven is a western remake of it.
+X|Which film was the first to win the Oscar for Best Picture?|Wings|Sunrise|The Jazz Singer|Metropolis|The first ceremony was in 1929.
+X|Which 1927 film by Fritz Lang is set in a futuristic city?|Metropolis|Nosferatu|M|The Blue Angel|Nosferatu was by F. W. Murnau.
+X|Which fictional English county is the main setting for The Archers?|Borsetshire|Midsomer|Barsetshire|Loamshire|The radio drama centres on the village of Ambridge.
+X|Who played the Third Man, Harry Lime?|Orson Welles|Joseph Cotten|Trevor Howard|Alec Guinness|The film is set in post-war Vienna.`,
+music: `
+E|Which band recorded Hey Jude and Let It Be?|The Beatles|The Rolling Stones|The Who|The Kinks|Hey Jude was written for John Lennon's son Julian.
+E|How many strings does a standard guitar have?|Six|Four|Five|Eight|Standard tuning is E A D G B E.
+E|Which singer was known as the King of Rock and Roll?|Elvis Presley|Chuck Berry|Buddy Holly|Little Richard|His home, Graceland, is in Memphis.
+E|Which Swedish group won Eurovision with Waterloo?|ABBA|Roxette|Ace of Base|Europe|They won in Brighton in 1974.
+E|Freddie Mercury was the lead singer of which band?|Queen|Genesis|Led Zeppelin|Pink Floyd|He was born Farrokh Bulsara in Zanzibar.
+E|T|A piano has both black and white keys.|A standard piano has 52 white and 36 black.
+E|F|The violin is a brass instrument.|It belongs to the string family.
+E|^|Number of strings|Violin|4|Concert harp|47|strings|A concert harp also has seven pedals.
+E|^|Members in the classic line-up|Spice Girls|5|The Beatles|4|members|Scary, Sporty, Baby, Ginger and Posh.
+M|Who composed The Four Seasons?|Vivaldi|Bach|Handel|Haydn|Vivaldi was also an ordained priest.
+M|Which composer went on writing music after losing his hearing?|Beethoven|Mozart|Chopin|Schubert|He was almost totally deaf when the Ninth Symphony was first performed.
+M|Which artist created the character Ziggy Stardust?|David Bowie|Marc Bolan|Elton John|Lou Reed|Bowie retired Ziggy on stage in 1973.
+M|Which Jamaican singer recorded No Woman, No Cry?|Bob Marley|Jimmy Cliff|Peter Tosh|Desmond Dekker|The best-known version was recorded live in London in 1975.
+M|T|The word 'piano' is short for 'pianoforte', meaning soft-loud.|Unlike a harpsichord, it can play at different volumes.
+M|T|Glastonbury Festival is held on a working dairy farm.|Worthy Farm in Somerset rests in fallow years.
+M|F|Mozart was born in Vienna.|He was born in Salzburg.
+M|^|Keys on the instrument|Standard piano|88|Two-octave keyboard|25|keys|Eighty-eight keys cover just over seven octaves.
+M|^|Year of release|Thriller|1982|The Dark Side of the Moon|1973|year|Both are among the best-selling albums ever.
+H|Which opera features the Toreador Song?|Carmen|Tosca|Aida|Rigoletto|Bizet died three months after the premiere.
+H|What does 'allegro' tell a musician to do?|Play fast|Play quietly|Play slowly|Play loudly|In Italian it means cheerful.
+H|Which band released the album Rumours in 1977?|Fleetwood Mac|The Eagles|Blondie|Supertramp|It was written while the band's relationships were falling apart.
+H|Who composed the ballet The Nutcracker?|Tchaikovsky|Prokofiev|Stravinsky|Rachmaninoff|He also wrote Swan Lake and The Sleeping Beauty.
+H|Which instrument did Miles Davis play?|Trumpet|Saxophone|Piano|Double bass|His album Kind of Blue came out in 1959.
+H|Who composed the Enigma Variations?|Edward Elgar|Gustav Holst|Benjamin Britten|Ralph Vaughan Williams|Each variation portrays one of his friends, his wife or himself.
+H|Which Manchester band did Ian Curtis front?|Joy Division|The Smiths|Buzzcocks|The Fall|The remaining members became New Order.
+X|How many symphonies did Beethoven complete?|Nine|Six|Seven|Twelve|The last ends with the Ode to Joy.
+X|Whose ballet caused uproar at its Paris premiere in 1913?|Igor Stravinsky|Claude Debussy|Maurice Ravel|Erik Satie|The ballet was The Rite of Spring.
+X|In musical notation, how many semiquavers equal one crotchet?|Four|Two|Three|Eight|A semiquaver is a sixteenth note, a crotchet a quarter note.
+X|Which composer wrote the opera cycle The Ring of the Nibelung?|Richard Wagner|Richard Strauss|Giuseppe Verdi|Carl Maria von Weber|The four operas last around 15 hours in total.
+X|Which jazz pianist was born Edward Kennedy?|Duke Ellington|Count Basie|Thelonious Monk|Art Tatum|He was given the nickname Duke as a boy.`,
+food: `
+E|What is the main ingredient of guacamole?|Avocado|Cucumber|Green pepper|Peas|The name comes from the Aztec language Nahuatl.
+E|Which fruit is dried to make a raisin?|Grape|Plum|Apricot|Cherry|A dried plum is a prune.
+E|Which country does sushi come from?|Japan|China|Thailand|Vietnam|The word refers to the vinegared rice, not the fish.
+E|What is hummus mainly made from?|Chickpeas|Lentils|Butter beans|Aubergine|Aubergine is the base of baba ganoush.
+E|Which drink is made by fermenting apples?|Cider|Perry|Mead|Sherry|Perry is made from pears and mead from honey.
+E|T|Peanuts grow underground.|They are legumes, related to peas and beans.
+E|F|White chocolate contains cocoa solids.|It is made with cocoa butter, but not the brown solids.
+E|^|Typical strength|Lager|5|Whisky|40|% ABV|Scotch must be at least 40% ABV.
+E|^|Fluid ounces in the measure|UK pint|20|US pint|16|fl oz|A British pint is about 20% bigger.
+M|Which spice comes from the crocus flower?|Saffron|Turmeric|Paprika|Cumin|It takes well over 100 flowers to make a gram.
+M|What gives Indian tonic water its bitter taste?|Quinine|Caffeine|Juniper|Citric acid|Quinine comes from cinchona bark and was used against malaria.
+M|Which pasta's name means 'little worms'?|Vermicelli|Penne|Farfalle|Linguine|Farfalle means butterflies.
+M|Which Greek cheese is stored in brine?|Feta|Ricotta|Mascarpone|Gruyère|Feta has protected origin status in the EU.
+M|T|A Bakewell pudding is named after a town in Derbyshire.|The town of Bakewell is in the Peak District.
+M|F|Champagne can be made anywhere in France.|It must come from the Champagne region.
+M|T|Tomatoes are botanically a fruit.|They develop from the flower and contain the seeds.
+M|^|Bottle size|Standard wine bottle|75|Magnum|150|cl|A magnum holds two standard bottles.
+M|^|Boiling stage for sugar|Hard crack|150|Soft ball|115|°C, about|Soft ball makes fudge, hard crack makes brittle.
+H|Which nut is used to make marzipan?|Almond|Hazelnut|Pistachio|Cashew|Marzipan is ground almonds and sugar.
+H|What type of food is a 'Maris Piper'?|Potato|Apple|Pear|Onion|It is one of Britain's most popular chipping varieties.
+H|Which country does the dish pho come from?|Vietnam|Cambodia|Malaysia|Philippines|It is a rice noodle soup, often eaten for breakfast.
+H|What is the main spirit in a mojito?|Rum|Gin|Vodka|Tequila|It is mixed with lime, mint, sugar and soda.
+H|Which grain is traditionally used for Scottish porridge?|Oats|Barley|Rye|Wheat|The traditional stirring stick is called a spurtle.
+H|Which herb is the base of a classic pesto alla genovese?|Basil|Parsley|Oregano|Mint|Genoa gives the sauce its name.
+H|Kimchi is most often made from which vegetable?|Napa cabbage|Carrot|Spinach|Beetroot|Making and sharing it is recognised by UNESCO.
+X|Arborio is a type of what?|Rice|Olive|Coffee bean|Ham|Its starch makes risotto creamy.
+X|Which French term means 'everything in its place' in a kitchen?|Mise en place|Sous vide|Bain-marie|Au gratin|It describes preparing ingredients before cooking.
+X|What is the fermented honey drink of Ethiopia called?|Tej|Injera|Raki|Kvass|Injera is the flatbread served with most meals.
+X|Which acid gives vinegar its sharpness?|Acetic acid|Lactic acid|Malic acid|Tartaric acid|Bacteria make it by oxidising alcohol.
+X|Roquefort cheese is made from the milk of which animal?|Sheep|Cow|Goat|Buffalo|It matures in caves at Roquefort-sur-Soulzon.`,
+nature: `
+E|What is the largest animal ever known to have lived?|Blue whale|African elephant|Whale shark|Giant squid|A blue whale's tongue can weigh as much as an elephant.
+E|What do you call a baby kangaroo?|Joey|Cub|Kit|Pup|A newborn joey is about the size of a jellybean.
+E|Which bird is known for its spectacular fan of tail feathers?|Peacock|Ostrich|Heron|Pelican|Only the male is a peacock. The female is a peahen.
+E|How many legs does a spider have?|Eight|Six|Ten|Twelve|Insects have six, which is why spiders are not insects.
+E|What do pandas mostly eat?|Bamboo|Fish|Eucalyptus|Grass|Koalas are the ones that eat eucalyptus.
+E|T|Bats are mammals.|They are the only mammals capable of true powered flight.
+E|F|Penguins live wild at the North Pole.|Wild penguins live almost entirely in the southern hemisphere.
+E|^|Top speed|Cheetah|100|Greyhound|70|km/h, about|A cheetah is the fastest land animal over a short sprint.
+E|^|Number of legs|Crab|10|Ant|6|legs|A crab's claws count as its first pair of legs.
+M|What is a group of lions called?|Pride|Pack|Herd|Troop|Lions are the most social of the big cats.
+M|Which is the tallest living type of tree?|Coast redwood|Giant sequoia|Douglas fir|Silver birch|The tallest are over 110 metres.
+M|Which animal's fingerprints look strikingly like a human's?|Koala|Sloth|Raccoon|Badger|They are hard to tell apart even under a microscope.
+M|What is the only bird that can fly backwards with ease?|Hummingbird|Kestrel|Swift|Robin|Its wings beat in a figure of eight.
+M|T|Octopuses have three hearts.|Two serve the gills and one serves the rest of the body.
+M|F|Bulls are enraged by the colour red.|Cattle cannot see red well. They react to the moving cape.
+M|T|A male seahorse carries the babies.|The female places her eggs in his pouch.
+M|^|Typical gestation|Human|40|African elephant|95|weeks, about|Elephants carry their young for almost two years.
+M|^|Neck bones|Giraffe|7|Swan|24|vertebrae, about|Giraffes have the same number of neck bones as people.
+H|What is the largest living lizard?|Komodo dragon|Green iguana|Nile monitor|Gila monster|It lives on a few islands in Indonesia.
+H|Which mammal has the thickest fur?|Sea otter|Polar bear|Arctic fox|Beaver|It has no blubber, so dense fur keeps it warm.
+H|What is a female fox called?|Vixen|Sow|Doe|Jenny|The male is a dog fox.
+H|Which insect spreads malaria?|Mosquito|Tsetse fly|Flea|Tick|Only female Anopheles mosquitoes pass it on.
+H|A 'murmuration' is a flock of which birds?|Starlings|Crows|Swallows|Geese|A group of crows is a murder.
+H|Which egg-laying mammal has a bill like a duck's?|Platypus|Echidna|Wombat|Pangolin|Males also have a venomous spur on each hind leg.
+H|What do you call an animal that is active at dawn and dusk?|Crepuscular|Nocturnal|Diurnal|Arboreal|Rabbits and deer are good examples.
+X|What colour is the blood of a horseshoe crab?|Blue|Green|Yellow|Clear|It uses copper, not iron, to carry oxygen.
+X|What is the study of fungi called?|Mycology|Phycology|Bryology|Entomology|Phycology is algae and bryology is mosses.
+X|The axolotl comes from lakes near which city?|Mexico City|Lima|Manila|Bangkok|It is critically endangered in the wild.
+X|What is a group of owls called?|Parliament|Congress|Charm|Unkindness|A charm is goldfinches and an unkindness is ravens.
+X|Which big cat has a scientific name of Panthera onca?|Jaguar|Leopard|Snow leopard|Tiger|The leopard is Panthera pardus.`,
+space: `
+E|Which planet is known as the Red Planet?|Mars|Venus|Jupiter|Mercury|Iron oxide, or rust, colours its surface.
+E|Who was the first person to walk on the Moon?|Neil Armstrong|Buzz Aldrin|Yuri Gagarin|John Glenn|Armstrong stepped out on 20 July 1969, US time.
+E|Which is the closest star to Earth?|The Sun|Sirius|Polaris|Betelgeuse|Its light takes about eight minutes to arrive.
+E|What does 'www' stand for at the start of a web address?|World Wide Web|World Web Window|Wide Web World|Web Without Wires|Tim Berners-Lee invented it at CERN.
+E|Which company makes the iPhone?|Apple|Samsung|Google|Nokia|The first iPhone went on sale in 2007.
+E|T|Jupiter is the largest planet in the Solar System.|More than 1,300 Earths would fit inside it.
+E|F|The Moon makes its own light.|It reflects light from the Sun.
+E|^|Known moons|Earth|1|Mars|2|moons|The moons of Mars are Phobos and Deimos.
+E|^|Bits in the unit|Byte|8|Nibble|4|bits|Half a byte really is called a nibble.
+M|Which planet spins on its side?|Uranus|Neptune|Saturn|Mercury|Its axis is tilted by about 98 degrees.
+M|Who was the first human in space?|Yuri Gagarin|Alan Shepard|Valentina Tereshkova|Alexei Leonov|He orbited Earth once in April 1961.
+M|What does CPU stand for?|Central processing unit|Computer power unit|Core program utility|Central program upload|It carries out a computer's instructions.
+M|Which space telescope was launched in 1990?|Hubble|James Webb|Kepler|Spitzer|Astronauts later fixed its flawed mirror in orbit.
+M|T|A day on Venus is longer than its year.|One rotation takes about 243 Earth days and an orbit about 225.
+M|F|The Great Wall of China is easily seen from the Moon with the naked eye.|It is far too narrow to be seen from there.
+M|F|Bluetooth is named after a blue-toothed whale.|It is named after Harald Bluetooth, a 10th-century king of Denmark.
+M|^|Year of launch or landing|Sputnik 1|1957|Apollo 11|1969|year|The space race went from first satellite to Moon in twelve years.
+M|^|Diameter|Earth|12742|Mars|6779|km|Mars is only about half as wide as Earth.
+H|Which planet has the shortest day?|Jupiter|Earth|Mars|Neptune|Jupiter spins once in just under ten hours.
+H|What is the largest moon of Saturn?|Titan|Europa|Ganymede|Triton|Titan has a thick atmosphere and lakes of methane.
+H|Who is often called the first computer programmer?|Ada Lovelace|Grace Hopper|Alan Turing|Charles Babbage|She wrote notes on Babbage's Analytical Engine in 1843.
+H|Where did the Enigma codebreakers work during the Second World War?|Bletchley Park|Porton Down|Jodrell Bank|Chequers|Bletchley is now part of Milton Keynes.
+H|Which dog was the first animal to orbit the Earth?|Laika|Belka|Strelka|Albert|She flew in Sputnik 2 in November 1957.
+H|What does the 'G' in 5G stand for?|Generation|Gigabyte|Global|Grid|It is the fifth generation of mobile networks.
+H|Which galaxy is the nearest large one to the Milky Way?|Andromeda|Whirlpool|Sombrero|Triangulum|It is about 2.5 million light years away.
+X|What is the tallest known volcano in the Solar System?|Olympus Mons|Mauna Kea|Maxwell Montes|Elysium Mons|It stands on Mars at around two and a half times the height of Everest.
+X|Who was the last person to step off the Moon in 1972?|Gene Cernan|Harrison Schmitt|Alan Bean|Pete Conrad|Cernan commanded Apollo 17.
+X|What is the boundary around a black hole called?|Event horizon|Photosphere|Roche limit|Heliopause|Nothing that crosses it can get back out.
+X|How many bits are in an IPv6 address?|128|32|64|256|IPv4 addresses have only 32.
+X|Which spacecraft flew past Pluto in 2015?|New Horizons|Voyager 2|Cassini|Juno|It carried some of the ashes of Pluto's discoverer, Clyde Tombaugh.`,
+arts: `
+E|Who wrote Romeo and Juliet?|William Shakespeare|Christopher Marlowe|Charles Dickens|Geoffrey Chaucer|The play is set in Verona.
+E|Who painted the Mona Lisa?|Leonardo da Vinci|Michelangelo|Raphael|Botticelli|It hangs in the Louvre in Paris.
+E|Which detective lives at 221B Baker Street?|Sherlock Holmes|Hercule Poirot|Miss Marple|Inspector Morse|Arthur Conan Doyle introduced him in 1887.
+E|Which Dickens character asked for more?|Oliver Twist|David Copperfield|Pip|Tiny Tim|He was asking for more gruel in the workhouse.
+E|Who wrote Charlie and the Chocolate Factory?|Roald Dahl|Enid Blyton|C. S. Lewis|Dr. Seuss|Dahl tasted chocolate for Cadbury as a schoolboy.
+E|T|Vincent van Gogh painted Sunflowers.|He made several versions in Arles in 1888 and 1889.
+E|F|Frankenstein is the name of the monster in Mary Shelley's novel.|Victor Frankenstein is the scientist. The creature has no name.
+E|^|Number of books in the series|Harry Potter|7|The Lord of the Rings|3|books|Tolkien wrote The Lord of the Rings as a single work.
+E|^|Lines in the poem|Limerick|5|Sonnet|14|lines|A limerick rhymes AABBA.
+M|Which artist cut off part of his own ear?|Vincent van Gogh|Paul Gauguin|Claude Monet|Paul Cézanne|It followed a row with Gauguin in Arles.
+M|Who wrote Nineteen Eighty-Four?|George Orwell|Aldous Huxley|H. G. Wells|Ray Bradbury|It gave us Big Brother and Room 101.
+M|Whose ceiling did Michelangelo paint?|The Sistine Chapel's|Notre-Dame's|St Paul's Cathedral's|The Doge's Palace's|The work took about four years.
+M|Which Brontë sister wrote Wuthering Heights?|Emily|Charlotte|Anne|Maria|It was her only novel.
+M|T|Banksy's Girl with Balloon partly shredded itself at an auction.|It happened at Sotheby's in London in 2018.
+M|T|Agatha Christie once disappeared for eleven days.|She was found at a hotel in Harrogate in 1926.
+M|F|The Statue of David by Michelangelo is made of bronze.|It was carved from a single block of marble.
+M|^|Year of publication|Pride and Prejudice|1813|Dracula|1897|year|Bram Stoker's novel came out at the end of Victoria's reign.
+M|^|Height of the statue|Michelangelo's David|5|Christ the Redeemer|30|m, about|Christ the Redeemer has overlooked Rio since 1931.
+H|Which movement was Salvador Dalí part of?|Surrealism|Impressionism|Cubism|Pop art|His melting clocks appear in The Persistence of Memory.
+H|Who wrote One Hundred Years of Solitude?|Gabriel García Márquez|Jorge Luis Borges|Isabel Allende|Pablo Neruda|He won the Nobel Prize in Literature in 1982.
+H|What is the name of the captain hunting Moby-Dick?|Ahab|Nemo|Hook|Flint|His ship is the Pequod.
+H|In which city is the Uffizi Gallery?|Florence|Rome|Venice|Milan|It holds Botticelli's Birth of Venus.
+H|Who painted The Night Watch?|Rembrandt|Vermeer|Rubens|Frans Hals|It is the star of Amsterdam's Rijksmuseum.
+H|Which Shakespeare play features the line 'To be, or not to be'?|Hamlet|Macbeth|King Lear|Othello|It opens a speech by the prince in Act 3.
+H|Who created the detective Hercule Poirot?|Agatha Christie|Dorothy L. Sayers|P. D. James|Raymond Chandler|The New York Times ran an obituary for Poirot in 1975.
+X|Who painted Las Meninas?|Diego Velázquez|Francisco Goya|El Greco|Pablo Picasso|Picasso later painted dozens of variations on it.
+X|Who wrote the Divine Comedy?|Dante Alighieri|Petrarch|Boccaccio|Virgil|Virgil appears in it as Dante's guide.
+X|Which French author wrote In Search of Lost Time?|Marcel Proust|Gustave Flaubert|Émile Zola|Victor Hugo|A madeleine dipped in tea sets off its most famous memory.
+X|Which architect designed the unfinished Sagrada Família?|Antoni Gaudí|Le Corbusier|Santiago Calatrava|Oscar Niemeyer|Gaudí took over the Barcelona church in 1883.
+X|What is the painting technique of heavy light and dark contrast called?|Chiaroscuro|Sfumato|Impasto|Trompe l'oeil|Caravaggio was one of its great masters.` };
+
+const DIFF = { E: 'easy', M: 'medium', H: 'hard', X: 'expert' };
+const parse = (cat, line) => {
+  const f = line.split('|'), diff = DIFF[f[0]];
+  let h = 5381; for (const c of f.slice(1, -1).join()) h = (h * 33 ^ c.charCodeAt(0)) >>> 0;
+  const q = { id: cat.slice(0, 2) + h.toString(36), cat, diff, why: f.at(-1) };
+  if (f[1] === 'T' || f[1] === 'F') return { ...q, fmt: 'tf', text: f[2], opts: [{ t: 'True', ok: f[1] === 'T' }, { t: 'False', ok: f[1] === 'F' }] };
+  if (f[1] === '^') { const up = +f[6] > +f[4];
+    return { ...q, fmt: 'hl', text: `${f[2]}: ${f[3]} and ${f[5]}`, hl: { metric: f[2], a: f[3], av: +f[4], b: f[5], bv: +f[6], unit: f[7] },
+      opts: [{ t: 'Higher', ok: up }, { t: 'Lower', ok: !up }] }; }
+  return { ...q, fmt: 'mc', text: f[1], opts: f.slice(2, 6).map((t, i) => ({ t, ok: !i })) };
+};
+export const BANK = Object.entries(RAW).flatMap(([c, t]) => t.trim().split('\n').map(l => parse(c, l)));

@@ -1,0 +1,132 @@
+import { CONFIG, POWERS } from './config.js';
+import { BANK, CATS } from './questions.js';
+import { newRun, pickDoor, answer, next, secure, risk, riskStakes, takePower, skipPower, usePower, canUse, scoreQuestion, streakMult, permanents } from './engine.js';
+import { vault, dial, mask, scene, catIcon, powerArt } from './art.js';
+
+const KEY = 'brain-heist-v1', root = document.documentElement, app = document.getElementById('app'), say = document.getElementById('say');
+const DEF = { run: null, me: { seen: {}, best: 0, runs: 0, wins: 0, streak: 0 }, set: { sound: true, haptics: true, motion: true, look: 'dark', contrast: false, text: 'normal' } };
+let db = structuredClone(DEF), view = 'home', back = 'home', swap = null, sure = false, wasBest = 0;
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* private window: play on without saving */ } };
+const n = x => Number(x).toLocaleString('en-GB'), plural = (x, w) => `${n(x)} ${w}${x === 1 ? '' : 's'}`;
+const DN = { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' }, DI = Object.keys(DN), RN = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
+const RC = { common: '#D8CDF2', rare: '#BDA0F4', epic: '#A07FE8', legendary: '#F4D36F' }, DC = { easy: '#68D8B3', medium: '#F4D36F', hard: '#F2A65E', expert: '#F37880' };
+const calm = () => !db.set.motion || matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// Sound is synthesised, so there are no audio files and nothing to license.
+let ac; const tone = (f, at = 0, d = .12, type = 'triangle', v = .16) => { if (!db.set.sound) return; try {
+  ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); } catch { /* no audio here */ } };
+const SFX = { tap: () => tone(330, 0, .05), door: () => { tone(140, 0, .12, 'square', .06); tone(95, .09, .2, 'square', .06); }, right: s => { const b = 440 * 2 ** (Math.min(s, 12) / 12); [1, 1.26, 1.5].forEach((m, i) => tone(b * m, i * .07, .16)); },
+  wrong: () => { tone(196, 0, .16, 'sawtooth', .08); tone(139, .13, .3, 'sawtooth', .08); }, power: () => [523, 784, 1047, 1568].forEach((f, i) => tone(f, i * .045, .12, 'sine')),
+  vault: () => { [0, .12, .24, .36, .48].forEach(t => tone(900, t, .03, 'square', .05)); tone(82, .7, .5, 'sawtooth', .1); [659, 831, 988, 1319].forEach((f, i) => tone(f, 1 + i * .08, .3)); },
+  stage: () => [392, 523, 659, 784].forEach((f, i) => tone(f, i * .1, .22)), over: () => [330, 294, 262, 196].forEach((f, i) => tone(f, i * .17, .28)) };
+const buzz = p => { if (db.set.haptics) try { navigator.vibrate?.(p); } catch { /* unsupported */ } };
+
+const apply = () => { const s = db.set; root.dataset.look = s.look; root.dataset.contrast = s.contrast ? 'high' : ''; root.dataset.text = s.text; root.dataset.motion = s.motion ? '' : 'off'; };
+const btn = (a, t, c = '', x = '') => `<button class="btn ${c}" data-a="${a}" ${x}>${t}</button>`;
+const place = r => `<aside class="scene">${scene(r.stage)}<div class="sbar"><button data-a="home" aria-label="Pause and go to the home screen">Pause</button><div class="lives" role="img" aria-label="${r.lives} of ${CONFIG.maxLives} lives">${Array.from({ length: CONFIG.maxLives }, (_, i) => mask(i < r.lives)).join('')}</div></div></aside>`;
+const hud = r => { const st = CONFIG.stages[r.stage], done = Math.min(r.stageCorrect, st.need); return `<div class="hud"><div>Banked<span class="num">${n(r.banked)}</span></div><span role="img" aria-label="Multiplier times ${streakMult(r.streak)}. ${done} of ${st.need} notches turned.">${dial(done, st.need, streakMult(r.streak))}</span><div>Unsecured<span class="num loose">${n(r.unsecured)}</span></div></div>`; };
+const pips = d => `<span class="pips" aria-hidden="true">${DI.map((_, i) => `<i class="${i <= DI.indexOf(d) ? 'on' : ''}"></i>`).join('')}</span>`;
+const pname = p => POWERS[p.id].name + (p.cat ? ': ' + CATS[p.cat] : '');
+
+const kit = (r, live) => { const now = r.powers.filter(p => POWERS[p.id].tap), always = r.powers.filter(p => !POWERS[p.id].tap); if (!r.powers.length && !r.armed) return '';
+  return `<div class="kit">${r.armed ? '<span class="armed">Double Agent armed</span>' : ''}${now.map(p => live ? `<button class="use" data-a="use" data-v="${p.id}" ${canUse(r, p.id) ? '' : 'disabled'}>${powerArt(p.id)}${POWERS[p.id].name}${p.uses > 1 ? ` (${p.uses})` : ''}</button>` : `<button class="use icon" data-a="info" data-v="${p.id}" aria-label="${pname(p)}">${powerArt(p.id)}</button>`).join('')}${always.map(p => `<button class="use icon" data-a="info" data-v="${p.id}" aria-label="${pname(p)}">${powerArt(p.id)}</button>`).join('')}</div>`; };
+
+const V = {
+  home() { const r = db.run, m = db.me; return `<aside class="scene home">${vault(false)}</aside><main><h1 class="logo" tabindex="-1">Brain Heist</h1><p class="soft">Ten rooms, three lives, one vault. Knowledge is your weapon.</p>
+    ${r ? btn('resume', `Continue: ${CONFIG.stages[r.stage].name}`) + btn('start', sure ? 'Tap again to give up this run' : 'Start a new heist', 'quiet') : btn('start', 'Start the heist')}
+    <div class="facts"><div>Best score<b>${n(m.best)}</b></div><div>Heists won<b>${n(m.wins)} of ${n(m.runs)}</b></div><div>Best streak<b>${n(m.streak)}</b></div></div>
+    <div class="row">${btn('how', 'How to play', 'quiet')}${btn('settings', 'Settings', 'quiet')}</div></main>`; },
+
+  doors(r) { const st = CONFIG.stages[r.stage]; return `${place(r)}<main>${hud(r)}<h1 class="mid" tabindex="-1">${st.name}</h1><p class="soft">Room ${r.stage + 1} of 10. Pick a door. ${plural(st.need - r.stageCorrect, 'notch').replace('notchs', 'notches')} to go.</p>
+    <div class="doors">${r.doors.map((d, i) => { const p = scoreQuestion(r, d).total, k = CONFIG.notches[d.diff]; return `<button class="door" style="--dc:${DC[d.diff]}" data-a="door" data-v="${i}" aria-label="${CATS[d.cat]}, ${DN[d.diff]}, ${p} points, ${k} ${k > 1 ? 'notches' : 'notch'}">${catIcon(d.cat)}<b>${CATS[d.cat]}</b><i class="knob"></i>${pips(d.diff)}<small style="padding-top:0">${DN[d.diff]}</small><span class="pts">${n(p)}</span><small>${k} ${k > 1 ? 'notches' : 'notch'}</small></button>`; }).join('')}</div>${kit(r)}</main>`; },
+
+  question(r) { const q = r.q, res = r.result, done = r.phase === 'result', isRisk = r.phase === 'risk' || res?.risk, two = q.opts.length === 2, year = q.hl?.unit === 'year';
+    const val = v => year ? v : n(v), unit = year || !q.hl ? '' : q.hl.unit, name = o => year ? (o.t === 'Higher' ? 'Later' : 'Earlier') : o.t;
+    const opts = q.opts.map((o, i) => { const c = !done ? (q.gone.includes(i) ? 'gone' : '') : o.ok ? 'right' : i === res.chosen ? 'wrong' : 'hide'; if (c === 'hide' && !two) return '';
+      const g = two && q.fmt === 'hl' ? (o.t === 'Higher' ? '▲' : '▼') : i + 1; return `<button class="ans ${c}" data-a="ans" data-v="${i}" ${done || c === 'gone' ? 'disabled' : ''}><kbd aria-hidden="true">${c === 'right' ? '✓' : c === 'wrong' ? '✕' : two && q.fmt === 'tf' ? '' : g}</kbd><span>${name(o)}</span>${done && c !== 'hide' ? `<small>${o.ok ? (i === res.chosen ? 'Correct' : 'Right answer') : 'Your answer'}</small>` : ''}</button>`; }).join('');
+    return `${place(r)}<main>${hud(r)}<div class="meta"><span>${catIcon(q.cat)}${CATS[q.cat]}</span>${isRisk && !done ? `<span class="tag">Risk It: ${n(r.unsecured)} at stake</span>` : `<span>${DN[q.diff]}${pips(q.diff)}</span>`}</div>
+    ${q.fmt === 'hl' ? `<h1 class="q" tabindex="-1">${q.hl.metric}: ${year ? 'later or earlier' : 'higher or lower'}?</h1><div class="hl"><div>${q.hl.a}<span><span class="num">${val(q.hl.av)}</span> <small>${unit}</small></span></div><div class="b">${q.hl.b}<span><span class="num" ${done ? `data-count="${q.hl.bv}" data-raw="${year ? 1 : ''}"` : ''}>${done ? val(q.hl.bv) : '?'}</span> <small>${done ? unit : ''}</small></span></div></div>`
+      : `<h1 class="q" tabindex="-1">${q.text}</h1>${q.fmt === 'tf' && !done ? '<p class="soft">True or false?</p>' : ''}`}
+    <div class="answers ${two ? 'two' : ''}">${opts}</div>${done ? verdict(r) : kit(r, true)}</main>`; },
+
+  checkpoint(r) { const k = riskStakes(r), d = r.riskDoor; return `${place(r)}<main>${hud(r)}<h1 class="mid" tabindex="-1">${n(r.unsecured)} points in the bag. Bank them?</h1>
+    <button class="deal sec" data-a="secure"><h2>Secure</h2><p>Bank ${n(k.secure)} now. Your streak carries on.</p></button>
+    <button class="deal rsk" data-a="risk"><h2>Risk It</h2><p>One extra ${DN[d.diff].toLowerCase()} question on ${CATS[d.cat].toLowerCase()}.</p><span class="o"><b>Right</b><span>Bank ${n(k.win)}. That is ${n(k.win - k.secure)} more than Secure.</span><b>Wrong</b><span>${k.keep ? `Lose ${n(r.unsecured - k.keep)}, bank ${n(k.keep)}.` : `Lose all ${n(r.unsecured)}.`} ${r.powers.some(p => p.id === 'secondchance') ? 'Second Chance saves your life and streak.' : `Lose a life and your streak.${r.lives === 1 ? ' This is your last life.' : ''}`}</span></span></button>${kit(r)}</main>`; },
+
+  banked(r) { return `<aside class="scene vaultbox">${vault(true)}</aside><main><h1 class="big ok" tabindex="-1">Banked</h1><p class="num big" data-count="${r.result.secured}" data-late="1">${n(r.result.secured)}</p><p class="soft">${n(r.banked)} in total, safe whatever happens next.</p>${btn('next', 'Carry on', 'end')}</main>`; },
+
+  power(r) { if (swap != null) return `${place(r)}<main>${hud(r)}<h1 class="mid" tabindex="-1">Your kit is full. Drop one for ${POWERS[r.offer[swap].id].name}?</h1>${permanents(r).map(p => card(p, 'drop', p.id, r)).join('')}${btn('keep', 'Go back', 'quiet end')}</main>`;
+    return `${place(r)}<main>${hud(r)}<h1 class="mid" tabindex="-1">Pick a power</h1>${r.offer.map((o, i) => card(o, 'take', i, r)).join('')}${btn('skip', 'Take none', 'quiet')}</main>`; },
+
+  stage(r) { const st = CONFIG.stages[r.stage + 1]; return `<aside class="scene stagepic">${scene(r.stage + 1)}</aside><main><p class="soft">${CONFIG.stages[r.stage].name} cleared${r.stageMisses ? '' : ' without a mistake'}.${r.healed ? ' You catch your breath: one life restored.' : ''}</p><h1 class="big" tabindex="-1">${st.name}</h1>
+    <div class="path" role="img" aria-label="${r.stage + 1} of 10 rooms cleared">${CONFIG.stages.map((_, i) => `<i class="${i <= r.stage ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="list"><p>Notches to clear<b>${st.need}</b></p><p>Hard or expert doors<b>${st.mix[2] + st.mix[3]}%</b></p><p>Lives<b>${r.lives} of ${CONFIG.maxLives}</b></p><p>Banked<b>${n(r.banked)}</b></p></div>${btn('next', 'Go in', 'end')}</main>`; },
+
+  end(r) { const win = r.phase === 'won', rec = r.banked > wasBest; return `<aside class="scene ${win ? 'vaultbox' : 'stagepic'}">${win ? vault(true) : scene(r.stage)}</aside><main><h1 class="big" tabindex="-1">${win ? 'You cracked the Grand Vault' : `Caught in ${CONFIG.stages[r.stage].name.replace('The', 'the')}`}</h1>
+    <p class="num big" style="color:var(--goldt)" data-count="${r.banked}">${n(r.banked)}</p>${rec ? '<p class="ok"><b>New best score</b></p>' : `<p class="soft">Your best is ${n(wasBest)}.</p>`}
+    <div class="list"><p>${win ? 'Banked on the way out' : 'Lost on the way out'}<b>${n(win ? r.finalHaul : r.lost)}</b></p><p>Rooms cleared<b>${win ? 10 : r.stage} of 10</b></p><p>Accuracy<b>${r.answered ? Math.round(100 * r.correct / r.answered) : 0}% of ${r.answered}</b></p><p>Best streak<b>${r.best}</b></p><p>Risks won<b>${r.risksWon} of ${r.risksWon + r.risksLost}</b></p></div>
+    ${r.taken.length ? `<div class="kit" aria-label="Powers collected">${r.taken.map(id => `<button class="use icon" data-a="info" data-v="${id}" aria-label="${POWERS[id].name}">${powerArt(id)}</button>`).join('')}</div>` : ''}
+    ${btn('start', 'Play again', 'end')}<div class="row">${btn('share', 'Copy result', 'quiet')}${btn('home', 'Home', 'quiet')}</div></main>`; },
+
+  how() { return `<main><div class="row">${btn('back', 'Back', 'quiet')}</div><div class="how"><h1 class="big" tabindex="-1">How to play</h1>
+    <p>Pick one of three doors, then answer its question. Each right answer turns the dial. Fill the dial to clear the room. Clear ten rooms to crack the Grand Vault.</p>
+    <h2>Doors</h2><div class="list">${DI.map(d => `<p><span>${DN[d]}</span><span>${CONFIG.base[d]} points, ${CONFIG.notches[d]} ${CONFIG.notches[d] > 1 ? 'notches' : 'notch'}, up to ×${CONFIG.multCap[d]}</span></p>`).join('')}</div>
+    <h2>Streaks</h2><p>Right answers in a row raise your multiplier: ×1.5 after 3, ×2 after 5, ×3 after 8, ×4 after 12 and ×5 after 16. Easy doors stop at ×2 and medium at ×3. A miss costs a life and resets the streak.</p>
+    <h2>Banking</h2><p>Points stay unsecured until you bank them. Every five questions you choose: Secure them, or Risk It on one harder question to double them. If you lose your last life, you keep only what is banked.</p>
+    <h2>Lives</h2><p>You start with three. Clearing rooms 3 and 6 gives one back.</p>
+    <h2>Powers</h2><p>Every five right answers you pick one power. You can hold five permanent ones.</p>${Object.keys(POWERS).map(id => card({ id }, 'none', '')).join('')}</div></main>`; },
+
+  settings() { const s = db.set, t = (k, l, h = '') => `<div class="set"><span id="l-${k}">${l}${h ? `<small>${h}</small>` : ''}</span><button class="tog" id="t-${k}" role="switch" aria-checked="${s[k]}" aria-labelledby="l-${k}" data-a="tog" data-v="${k}"></button></div>`;
+    const pick = (k, l, o) => `<div class="set"><label for="s-${k}">${l}</label><select id="s-${k}" data-k="${k}">${o.map(([v, x]) => `<option value="${v}" ${s[k] === v ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`;
+    return `<main><div class="row">${btn('back', 'Back', 'quiet')}</div><h1 class="big" tabindex="-1">Settings</h1><div>${t('sound', 'Sound effects')}${t('haptics', 'Vibration', 'Android only for now. iPhone needs the native app.')}${t('motion', 'Animation')}${t('contrast', 'High contrast')}${pick('look', 'Theme', [['dark', 'Dark'], ['light', 'Light']])}${pick('text', 'Text size', [['normal', 'Normal'], ['large', 'Large'], ['huge', 'Largest']])}</div>
+    <p class="soft">Progress is saved in this browser on this device.</p></main>`; }
+};
+const card = (o, a, v, r) => { const P = POWERS[o.id], held = r && a === 'take' && r.powers.find(p => p.id === o.id), el = a === 'none' ? 'div' : 'button';
+  return `<${el} class="card" style="--rc:${RC[P.rarity]}" ${a === 'none' ? '' : `data-a="${a}" data-v="${v}"`}>${powerArt(o.id)}<span><small>${RN[P.rarity]}, ${P.kind === 'permanent' ? 'permanent' : 'single use'}</small><b>${P.name}${o.cat ? ': ' + CATS[o.cat] : ''}</b>${P.text}<small>${held ? `You hold ${held.uses}. ` : ''}${P.when}</small></span></${el}>`; };
+
+function verdict(r) { const x = r.result, s = x.score; let h, lines = [];
+  if (x.ok && !x.risk) { h = ['Correct', 'ok']; lines = [[`${DN[r.q.diff]} question`, n(s.base)], ...(s.streak > 1 ? [['Streak', '×' + s.streak]] : []), ...(s.grown ? [['Compound', '+×' + s.grown]] : []), ...s.mods.map(([id, m]) => [POWERS[id].name, '×' + m]), ...(s.capped ? [['Power limit', '×' + s.power + ' at most']] : [])]; }
+  else if (x.ok) { h = ['The risk pays off', 'ok']; lines = [['Unsecured', n(x.before)], [r.powers.some(p => p.id === 'risktaker') ? 'Risk Taker' : 'Risk It', '×' + x.banked / x.before]]; }
+  else h = [x.saved ? 'Second Chance saves you' : r.lives ? 'Wrong' : 'Out of lives', x.saved ? '' : 'no'];
+  const tot = x.ok ? ['Total', x.risk ? x.banked : s.total] : null;
+  const note = x.ok ? '' : x.risk ? `<p>${n(x.lost)} points lost${x.kept ? `, ${n(x.kept)} banked by Insurance` : ''}.${x.saved ? ' You keep your life and streak.' : ' One life and your streak are gone.'}</p>` : x.saved ? '<p>No life lost. Your streak is safe.</p>' : `<p>One life lost${r.lives ? `, ${r.lives} left` : ''}. Your streak is back to zero.</p>`;
+  return `<div class="verdict"><h2 class="${h[1]}">${h[0]}</h2><p>${r.q.why}</p>${note}${tot ? `<div class="sum">${lines.map(([a, b], i) => `<p style="--i:${i}"><span>${a}</span><span>${b}</span></p>`).join('')}<p class="tot" style="--i:${lines.length}"><span>${tot[0]}</span><span data-count="${tot[1]}">${n(tot[1])}</span></p></div>` : ''}${btn('next', 'Continue')}</div>`; }
+
+function counts() { if (calm()) return; for (const e of app.querySelectorAll('[data-count]')) { const to = +e.dataset.count, raw = e.dataset.raw, f = v => e.textContent = raw ? Math.round(v) : n(to % 1 ? v.toFixed(1) : Math.round(v)), t0 = performance.now() + (e.dataset.late ? 900 : 0), T = 550; f(0);
+  const go = t => { if (!e.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0) / T)); p < 1 ? f(to * (1 - (1 - p) ** 3)) : e.textContent = raw ? to : n(to); if (p < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); } }
+let last = '';
+function render(quiet) { const r = db.run; const ph = view === 'run' ? r.phase : view, key = ({ risk: 'question', result: 'question', won: 'end', lost: 'end' })[ph] || ph;
+  app.innerHTML = V[key](r); save(); if (!quiet) { counts(); }
+  const id = key + (ph === 'result' ? 'r' : '') + (r?.answered ?? ''); if (id !== last) { last = id; const v = app.querySelector('.verdict');
+    if (v) { app.querySelector('.verdict .btn').focus({ preventScroll: true }); v.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); const x = r.result; say.textContent = `${x.ok ? 'Correct' : 'Wrong. The answer is ' + r.q.opts.find(o => o.ok).t}. ${r.q.why}`; }
+    else { scrollTo(0, 0); app.querySelector('main')?.scrollTo?.(0, 0); app.querySelector('h1')?.focus({ preventScroll: true }); } } }
+let tt; const toast = t => { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('up'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('up'), 3400); };
+
+function finish() { const r = db.run, m = db.me; m.runs++; if (r.phase === 'won') m.wins++; wasBest = m.best; m.best = Math.max(m.best, r.banked); m.streak = Math.max(m.streak, r.best); r.phase === 'won' ? SFX.vault() : SFX.over(); }
+let busy = false;
+const ACT = {
+  start() { if (db.run && view === 'home' && !sure) { sure = true; return render(1); } sure = false; if (db.run && view === 'home') { db.me.runs++; db.me.best = Math.max(db.me.best, db.run.banked); }
+    db.run = newRun(Math.floor(Math.random() * 2 ** 31), db.me.seen); view = 'run'; SFX.stage(); render(); },
+  resume() { view = 'run'; SFX.tap(); render(); },
+  home() { if (['won', 'lost'].includes(db.run?.phase)) db.run = null; view = 'home'; sure = false; render(); },
+  how() { back = view; view = 'how'; render(); }, settings() { back = view; view = 'settings'; render(); }, back() { view = back; render(); },
+  door(v, el) { if (busy) return; busy = true; SFX.door(); el.classList.add('go'); el.parentNode.classList.add('picked'); setTimeout(() => { busy = false; if (view !== 'run') return; pickDoor(db.run, +v); db.me.seen = { ...db.run.seen }; render(); }, calm() ? 0 : 300); },
+  ans(v) { const r = db.run; if (!answer(r, +v)) return; r.result.ok ? (r.result.risk ? SFX.vault() : SFX.right(r.streak)) : SFX.wrong(); buzz(r.result.ok ? 15 : [40, 40, 60]); render(); },
+  next() { const r = db.run; next(r); if (['won', 'lost'].includes(r.phase)) finish(); else if (r.phase === 'stage') SFX.stage(); else SFX.tap(); render(); },
+  secure() { secure(db.run); SFX.vault(); render(); }, risk() { risk(db.run); db.me.seen = { ...db.run.seen }; SFX.door(); render(); },
+  take(v) { const r = db.run; if (takePower(r, +v)) { SFX.power(); if (r.phase === 'stage') SFX.stage(); } else swap = +v; render(); },
+  drop(v) { const i = swap; swap = null; takePower(db.run, i, v); SFX.power(); render(); }, keep() { swap = null; render(); }, skip() { skipPower(db.run); render(); },
+  use(v) { if (usePower(db.run, v)) { db.me.seen = { ...db.run.seen }; SFX.power(); buzz(20); render(1); if (v === 'cleanslate') app.querySelector('h1').focus({ preventScroll: true }); } },
+  info(v) { const p = db.run?.powers.find(p => p.id === v) || { id: v }, c = p.id === 'compound' && p.n >= 3 ? ` Now +×${Math.min(CONFIG.compoundCap, Math.floor(p.n / 3) * CONFIG.compoundStep)}.` : ''; toast(`${pname(p)}. ${POWERS[v].text}${c} ${POWERS[v].when}`); },
+  tog(v) { db.set[v] = !db.set[v]; apply(); SFX.tap(); render(1); document.getElementById('t-' + v)?.focus(); },
+  async share() { const r = db.run, won = r.phase === 'won', c = won ? 10 : r.stage, t = `Brain Heist: ${n(r.banked)} points\n${'█'.repeat(c)}${'░'.repeat(10 - c)} ${won ? 'cracked the Grand Vault' : `caught in ${CONFIG.stages[r.stage].name.replace('The', 'the')}`}\nBest streak ${r.best}, ${Math.round(100 * r.correct / r.answered)}% right`; try { await navigator.clipboard.writeText(t); toast('Result copied. Paste it anywhere.'); } catch { toast(t); } }
+};
+addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) ACT[b.dataset.a]?.(b.dataset.v, b); });
+addEventListener('change', e => { const k = e.target.dataset.k; if (k) { db.set[k] = e.target.value; apply(); save(); } });
+addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || view !== 'run') return; const i = +e.key - 1; if (i >= 0 && i < 4) app.querySelectorAll('.door,.ans,.card,.deal')[i]?.click(); });
+const start = d => { const s = read() || d?.db; if (s) db = { run: s.run?.v === 1 ? s.run : null, me: { ...DEF.me, ...s.me }, set: { ...DEF.set, ...s.set } }; if (['won', 'lost'].includes(db.run?.phase)) db.run = null; apply(); if (d?.view === 'run' && db.run) view = 'run'; render(); };
+window.claude?.hot?.snapshot(() => ({ db, view }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
