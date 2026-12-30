@@ -12,7 +12,7 @@ const { chromium } = require(process.env.PW || 'playwright');
       if (shots && !seen[k]) { seen[k] = 1; await p.waitForTimeout(['banked', 'won'].includes(k) ? 1900 : 750); await p.screenshot({ path: `${shots}/${name}-${k}.png` }); } };
     const st = () => p.evaluate(() => JSON.parse(localStorage['brain-heist-v1']).run);
     await shot('home'); await p.click('[data-a=how]'); await shot('how'); await p.click('[data-a=back]'); await p.click('[data-a=settings]'); await shot('settings'); await p.click('[data-a=back]');
-    await p.click('[data-a=start]'); let steps = 0, reloaded = false, r;
+    await p.click('[data-a=start]'); await shot('brief'); await p.click('[data-a=go]'); await p.click('.help'); await p.click('[data-a=back]'); let steps = 0, reloaded = false, r;
     for (; steps < 600; steps++) {
       r = await st(); if (r.phase === 'won' || r.phase === 'lost') break;
       const k = r.phase === 'question' ? 'q-' + r.q.fmt : r.phase === 'result' ? (r.result.ok ? 'right' : 'wrong') : r.phase === 'doors' && r.powers.length > 2 ? 'doorskit' : r.phase; await shot(k);

@@ -1,3 +1,5 @@
 # Changelog
+## 0.2.0, 30 December 2026
+Illustrated guide with section links, worked scoring example, all 12 powers and tips. Opens from Home or from the ? button during a run. First-time players get a three-step briefing.
 ## 0.1.0, 30 December 2026
 First playable prototype. Balance changes from the spec, each driven by simulation: notches by difficulty, life restored after rooms 3 and 6, streak cap by difficulty, x6 power cap, Double Agent given two uses.

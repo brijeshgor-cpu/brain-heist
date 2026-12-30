@@ -4,7 +4,7 @@ import { newRun, pickDoor, answer, next, secure, risk, riskStakes, takePower, sk
 import { vault, dial, mask, scene, catIcon, powerArt } from './art.js';
 
 const KEY = 'brain-heist-v1', root = document.documentElement, app = document.getElementById('app'), say = document.getElementById('say');
-const DEF = { run: null, me: { seen: {}, best: 0, runs: 0, wins: 0, streak: 0 }, set: { sound: true, haptics: true, motion: true, look: 'dark', contrast: false, text: 'normal' } };
+const DEF = { run: null, me: { seen: {}, best: 0, runs: 0, wins: 0, streak: 0, briefed: false }, set: { sound: true, haptics: true, motion: true, look: 'dark', contrast: false, text: 'normal' } };
 let db = structuredClone(DEF), view = 'home', back = 'home', swap = null, sure = false, wasBest = 0;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* private window: play on without saving */ } };
@@ -26,7 +26,8 @@ const buzz = p => { if (db.set.haptics) try { navigator.vibrate?.(p); } catch { 
 
 const apply = () => { const s = db.set; root.dataset.look = s.look; root.dataset.contrast = s.contrast ? 'high' : ''; root.dataset.text = s.text; root.dataset.motion = s.motion ? '' : 'off'; };
 const btn = (a, t, c = '', x = '') => `<button class="btn ${c}" data-a="${a}" ${x}>${t}</button>`;
-const place = r => `<aside class="scene">${scene(r.stage)}<div class="sbar"><button data-a="home" aria-label="Pause and go to the home screen">Pause</button><div class="lives" role="img" aria-label="${r.lives} of ${CONFIG.maxLives} lives">${Array.from({ length: CONFIG.maxLives }, (_, i) => mask(i < r.lives)).join('')}</div></div></aside>`;
+const lives = k => `<span class="lifepic" aria-hidden="true">${Array.from({ length: CONFIG.maxLives }, (_, i) => mask(i < k)).join('')}</span>`;
+const place = r => `<aside class="scene">${scene(r.stage)}<div class="sbar"><button data-a="home" aria-label="Pause and go to the home screen">Pause</button><button data-a="how" class="help" aria-label="How to play">?</button><div class="lives" role="img" aria-label="${r.lives} of ${CONFIG.maxLives} lives">${Array.from({ length: CONFIG.maxLives }, (_, i) => mask(i < r.lives)).join('')}</div></div></aside>`;
 const hud = r => { const st = CONFIG.stages[r.stage], done = Math.min(r.stageCorrect, st.need); return `<div class="hud"><div>Banked<span class="num">${n(r.banked)}</span></div><span role="img" aria-label="Multiplier times ${streakMult(r.streak)}. ${done} of ${st.need} notches turned.">${dial(done, st.need, streakMult(r.streak))}</span><div>Unsecured<span class="num loose">${n(r.unsecured)}</span></div></div>`; };
 const pips = d => `<span class="pips" aria-hidden="true">${DI.map((_, i) => `<i class="${i <= DI.indexOf(d) ? 'on' : ''}"></i>`).join('')}</span>`;
 const pname = p => POWERS[p.id].name + (p.cat ? ': ' + CATS[p.cat] : '');
@@ -71,13 +72,41 @@ const V = {
     ${r.taken.length ? `<div class="kit" aria-label="Powers collected">${r.taken.map(id => `<button class="use icon" data-a="info" data-v="${id}" aria-label="${POWERS[id].name}">${powerArt(id)}</button>`).join('')}</div>` : ''}
     ${btn('start', 'Play again', 'end')}<div class="row">${btn('share', 'Copy result', 'quiet')}${btn('home', 'Home', 'quiet')}</div></main>`; },
 
-  how() { return `<main><div class="row">${btn('back', 'Back', 'quiet')}</div><div class="how"><h1 class="big" tabindex="-1">How to play</h1>
-    <p>Pick one of three doors, then answer its question. Each right answer turns the dial. Fill the dial to clear the room. Clear ten rooms to crack the Grand Vault.</p>
-    <h2>Doors</h2><div class="list">${DI.map(d => `<p><span>${DN[d]}</span><span>${CONFIG.base[d]} points, ${CONFIG.notches[d]} ${CONFIG.notches[d] > 1 ? 'notches' : 'notch'}, up to ×${CONFIG.multCap[d]}</span></p>`).join('')}</div>
-    <h2>Streaks</h2><p>Right answers in a row raise your multiplier: ×1.5 after 3, ×2 after 5, ×3 after 8, ×4 after 12 and ×5 after 16. Easy doors stop at ×2 and medium at ×3. A miss costs a life and resets the streak.</p>
-    <h2>Banking</h2><p>Points stay unsecured until you bank them. Every five questions you choose: Secure them, or Risk It on one harder question to double them. If you lose your last life, you keep only what is banked.</p>
-    <h2>Lives</h2><p>You start with three. Clearing rooms 3 and 6 gives one back.</p>
-    <h2>Powers</h2><p>Every five right answers you pick one power. You can hold five permanent ones.</p>${Object.keys(POWERS).map(id => card({ id }, 'none', '')).join('')}</div></main>`; },
+  brief() { return `<aside class="scene stagepic intro">${scene(0)}</aside><main><h1 class="big" tabindex="-1">Your first heist</h1><ol class="steps">
+    <li>${dial(2, 3, 1)}<span><b>Turn the dial</b>Pick a door, answer its question. Right answers fill the dial and clear the room.</span></li>
+    <li>${lives(3)}<span><b>Guard your lives</b>You have three. Each miss costs one and resets your streak.</span></li>
+    <li><i class="chip" style="--dc:#68D8B3">Secure</i><span><b>Bank your points</b>If you lose your last life, you keep only what is banked.</span></li></ol>
+    ${btn('go', 'Go in', 'end')}${btn('how', 'Read the full guide', 'quiet')}</main>`; },
+
+  how() { const st = CONFIG.streak.slice().reverse(), top = CONFIG.streak[0][1], fix = Object.keys(POWERS), eg = 800, heal = CONFIG.stages.flatMap((x, k) => x.heal ? [k + 1] : []);
+    const group = (t, f) => `<h3>${t}</h3>${fix.filter(f).map(id => card({ id }, 'none', '')).join('')}`;
+    return `<main><div class="how"><div class="row">${btn('back', 'Back', 'quiet')}</div><h1 class="big" tabindex="-1">How to play</h1>
+    <p>Crack ten rooms to reach the Grand Vault. You have ${CONFIG.maxLives} lives, and your score is whatever you bank.</p>
+    <nav class="jump" aria-label="Guide sections">${[['doors', 'Doors'], ['answers', 'Questions'], ['streaks', 'Streaks'], ['banking', 'Banking'], ['lives', 'Lives'], ['powers', 'Powers'], ['tips', 'Tips']].map(([k, t]) => `<button data-a="jump" data-v="${k}">${t}</button>`).join('')}</nav>
+
+    <section id="g-doors"><h2 tabindex="-1">Pick a door</h2><p>Each door shows its category, difficulty and points before you commit. Harder doors pay more and turn the dial further.</p>
+    <div class="strips">${DI.map(d => `<div style="--dc:${DC[d]}"><b>${DN[d]}</b>${pips(d)}<span>${CONFIG.base[d]} points</span><span>${CONFIG.notches[d]} ${CONFIG.notches[d] > 1 ? 'notches' : 'notch'}</span></div>`).join('')}</div>
+    <div class="pic">${dial(3, 5, 2)}<p>The gold notches are your progress through the room. Fill the ring to clear it. The number in the middle is your streak multiplier.</p></div></section>
+
+    <section id="g-answers"><h2 tabindex="-1">Answer the question</h2><div class="list"><p><span>Four answers</span><span>One is right</span></p><p><span>True or false</span><span>Easy and medium only</span></p><p><span>Higher or lower</span><span>Compare two facts</span></p></div><p>There is no timer, so take as long as you like.</p></section>
+
+    <section id="g-streaks"><h2 tabindex="-1">Build a streak</h2><p>Right answers in a row raise your multiplier. One miss resets it.</p>
+    <div class="bars">${st.map(([k, m]) => `<div><span>${k ? `After ${k}` : 'Start'}</span><i style="width:${m / top * 100}%">×${m}</i></div>`).join('')}</div>
+    <p>Easy doors stop at ×${CONFIG.multCap.easy} and medium doors at ×${CONFIG.multCap.medium}. Only hard and expert doors reach ×${top}.</p>
+    <div class="sum"><p><span>Hard question</span><span>350</span></p><p><span>Streak of 8</span><span>×3</span></p><p><span>Double Agent</span><span>×2</span></p><p class="tot"><span>You earn</span><span>2,100</span></p></div></section>
+
+    <section id="g-banking"><h2 tabindex="-1">Secure or Risk It</h2><p>New points are unsecured. After every ${CONFIG.checkpointEvery} questions you choose what to do with them. With ${eg} unsecured:</p>
+    <div class="deal sec"><h2>Secure</h2><p>Bank ${eg}. Your streak carries on.</p></div>
+    <div class="deal rsk"><h2>Risk It</h2><p>Answer one extra question. You see its category and difficulty first.</p><span class="o"><b>Right</b><span>Bank ${n(eg * 2)}.</span><b>Wrong</b><span>Lose all ${eg}, a life and your streak.</span></span></div>
+    <p>Points you have banked are always safe. Unsecured points are lost if your run ends.</p></section>
+
+    <section id="g-lives"><h2 tabindex="-1">Stay alive</h2><div class="pic">${lives(2)}<p>Each miss costs a life. Lose all ${CONFIG.maxLives} and the run is over. Clearing rooms ${heal.join(' and ')} gives one back, up to ${CONFIG.maxLives}.</p></div></section>
+
+    <section id="g-powers"><h2 tabindex="-1">Collect powers</h2><p>After every ${CONFIG.powerEvery} right answers you pick one of three powers. You can hold ${CONFIG.maxPermanent} permanent ones, then a new one replaces an old one. On a question, a button showing the power's name uses it. A button with only a picture tells you what it does.</p>
+    ${group('Tap to use', id => POWERS[id].tap)}${group('Works by itself', id => !POWERS[id].tap)}</section>
+
+    <section id="g-tips"><h2 tabindex="-1">Tips for a better score</h2><ul><li>Pick a strong category over a high price. A miss costs more than a cheap door.</li><li>Save hard doors for a long streak, when they pay up to ×${top}.</li><li>Risk It on subjects you know. Secure when you are on your last life.</li><li>Tap Double Agent before a hard or expert question, not an easy one.</li><li>Use Clean Slate or Inside Man when you are stuck. They are worth nothing once the run ends.</li></ul></section>
+    ${btn('back', 'Back')}</div></main>`; },
 
   settings() { const s = db.set, t = (k, l, h = '') => `<div class="set"><span id="l-${k}">${l}${h ? `<small>${h}</small>` : ''}</span><button class="tog" id="t-${k}" role="switch" aria-checked="${s[k]}" aria-labelledby="l-${k}" data-a="tog" data-v="${k}"></button></div>`;
     const pick = (k, l, o) => `<div class="set"><label for="s-${k}">${l}</label><select id="s-${k}" data-k="${k}">${o.map(([v, x]) => `<option value="${v}" ${s[k] === v ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`;
@@ -109,7 +138,9 @@ function finish() { const r = db.run, m = db.me; m.runs++; if (r.phase === 'won'
 let busy = false;
 const ACT = {
   start() { if (db.run && view === 'home' && !sure) { sure = true; return render(1); } sure = false; if (db.run && view === 'home') { db.me.runs++; db.me.best = Math.max(db.me.best, db.run.banked); }
-    db.run = newRun(Math.floor(Math.random() * 2 ** 31), db.me.seen); view = 'run'; SFX.stage(); render(); },
+    db.run = newRun(Math.floor(Math.random() * 2 ** 31), db.me.seen); view = db.me.briefed || db.me.runs ? 'run' : 'brief'; db.me.briefed = true; SFX.stage(); render(); },
+  go() { view = 'run'; SFX.door(); render(); },
+  jump(v) { const e = document.querySelector(`#g-${v}`); e.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); e.querySelector('h2').focus({ preventScroll: true }); },
   resume() { view = 'run'; SFX.tap(); render(); },
   home() { if (['won', 'lost'].includes(db.run?.phase)) db.run = null; view = 'home'; sure = false; render(); },
   how() { back = view; view = 'how'; render(); }, settings() { back = view; view = 'settings'; render(); }, back() { view = back; render(); },
