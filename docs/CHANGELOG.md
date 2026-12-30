@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.0, 30 December 2026
+New look. Each room colours the whole page, doors are steel with portholes and handles, answers are raised keys, and a route map shows progress through the ten rooms. Coins fly to your total when you score, the screen edge glows red when you lose a life, and coins fall when you bank or win. All of it stays off when Animation is off. New brain artwork with a keyhole, an app icon in all sizes, and a manifest so the game can be added to a phone's Home Screen.
 ## 0.5.1, 30 December 2026
 Leaderboard server is live. Added a Leaderboard button to the front page.
 ## 0.5.0, 30 December 2026

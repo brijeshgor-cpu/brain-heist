@@ -12,6 +12,9 @@
 | src/daily.js, src/replay.js | The shared daily run, and playing back a list of moves |
 | server/ | Leaderboard: board.js has the rules and SQL, worker.js is the Cloudflare part |
 
+## Icon
+The icon is drawn by `icon()` in `src/art.js`. `npm run build` writes `icons/icon.svg`; `sh tools/icons.sh` makes the PNG sizes, including 1024 for the App Store.
+
 ## Leaderboard
 - The game sends its list of moves, never a score. The server replays them with the same engine and works out the score.
 - One Durable Object with SQL storage holds the whole board, so nickname claims cannot clash. It stores nicknames, scores, times and hashed device keys. No email, no IP address.

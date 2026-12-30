@@ -3,7 +3,7 @@ import { CATS } from './questions.js';
 import { newRun, riskStakes, canUse, scoreQuestion, streakMult, permanents } from './engine.js';
 import { dailyRun, recordDaily } from './daily.js';
 import { apply } from './replay.js';
-import { vault, dial, mask, scene, catIcon, powerArt } from './art.js';
+import { vault, dial, mask, scene, sceneColour, catIcon, powerArt, dealArt, route } from './art.js';
 
 const KEY = 'brain-heist-v1', root = document.documentElement, app = document.getElementById('app'), say = document.getElementById('say');
 const DEF = { run: null, other: null, slot: 'main', me: { seen: {}, best: 0, runs: 0, wins: 0, streak: 0, briefed: false, dailyTry: '', daily: { streak: 0, log: [] }, nick: '', key: '', pend: null, posted: null }, set: { sound: true, haptics: true, motion: true, look: 'dark', contrast: false, news: true, text: 'normal' } };
@@ -53,7 +53,7 @@ const buzz = p => { if (db.set.haptics) try { navigator.vibrate?.(p); } catch { 
 const applySet = () => { const s = db.set; root.dataset.look = s.look; root.dataset.contrast = s.contrast ? 'high' : ''; root.dataset.text = s.text; root.dataset.motion = s.motion ? '' : 'off'; };
 const btn = (a, t, c = '', x = '') => `<button class="btn ${c}" data-a="${a}" ${x}>${t}</button>`;
 const lives = k => `<span class="lifepic" aria-hidden="true">${Array.from({ length: CONFIG.maxLives }, (_, i) => mask(i < k)).join('')}</span>`;
-const place = r => `<aside class="scene">${scene(r.stage)}<div class="sbar"><button data-a="home" aria-label="Pause and go to the home screen">Pause</button><button data-a="how" class="help" aria-label="How to play">?</button><div class="lives" role="img" aria-label="${r.lives} of ${CONFIG.maxLives} lives">${Array.from({ length: CONFIG.maxLives }, (_, i) => mask(i < r.lives)).join('')}</div></div></aside>`;
+const place = r => `<aside class="scene">${scene(r.stage)}<div class="sbar"><button data-a="home" class="pause" aria-label="Pause and go to the home screen"><i></i><i></i></button><button data-a="how" class="help" aria-label="How to play">?</button><div class="lives" role="img" aria-label="${r.lives} of ${CONFIG.maxLives} lives">${Array.from({ length: CONFIG.maxLives }, (_, i) => mask(i < r.lives)).join('')}</div></div></aside>`;
 const hud = r => { const st = CONFIG.stages[r.stage], done = Math.min(r.stageCorrect, st.need); return `<div class="hud"><div>Banked<span class="num">${n(r.banked)}</span></div><span role="img" aria-label="Multiplier times ${streakMult(r.streak)}. ${done} of ${st.need} notches turned.">${dial(done, st.need, streakMult(r.streak))}</span><div>Unsecured<span class="num loose">${n(r.unsecured)}</span></div></div>`; };
 const pips = d => `<span class="pips" aria-hidden="true">${DI.map((_, i) => `<i class="${i <= DI.indexOf(d) ? 'on' : ''}"></i>`).join('')}</span>`;
 const pname = p => POWERS[p.id].name + (p.cat ? ': ' + CATS[p.cat] : '');
@@ -80,11 +80,11 @@ const V = {
   board() { const T = [['board', 'Today'], ['week', 'Week'], ['month', 'Month'], ['alltime', 'All time']], sum = ['week', 'month'].includes(board.tab), me = db.me.nick.toLowerCase(), R = board.rows;
     return `<main><div class="row">${btn(board.from, 'Back', 'quiet')}</div><h1 class="big" tabindex="-1">Leaderboard</h1><div class="tabs">${T.map(([k, t]) => `<button data-a="tab" data-v="${k}" aria-pressed="${k === board.tab}">${t}</button>`).join('')}</div>
     ${board.last && sum ? `<p>Last ${board.tab}'s champion: <b>${esc(board.last.name)}</b> with ${n(board.last.pts)}</p>` : ''}
-    ${board.err ? `<p>${esc(board.err)}</p>${btn('tab', 'Try again', 'quiet', `data-v="${board.tab}"`)}` : !R ? '<p class="soft">Loading…</p>' : !R.length ? '<p>No scores yet. Play the Daily Heist to be first.</p>' : `<ol class="rank">${R.map(e => `<li class="${me && e.name.toLowerCase() === me ? 'me' : ''}"><b class="p">${+e.rank}</b><span>${esc(e.name)}${me && e.name.toLowerCase() === me ? ' (you)' : ''}<small>${sum ? `${plural(+e.played, 'day')}, best ${n(+e.best)}` : `${e.day ? esc(longDate(e.day)) + ', ' : ''}${+e.rooms === 10 ? 'cracked the vault' : plural(+e.rooms, 'room') + ' cleared'}`}</small></span><b class="num">${n(+e.pts)}</b></li>`).join('')}</ol>`}
+    ${board.err ? `<p>${esc(board.err)}</p>${btn('tab', 'Try again', 'quiet', `data-v="${board.tab}"`)}` : !R ? '<p class="soft">Loading…</p>' : !R.length ? '<p>No scores yet. Play the Daily Heist to be first.</p>' : `<ol class="rank">${R.map(e => `<li class="${me && e.name.toLowerCase() === me ? 'me' : ''}"><b class="p p${+e.rank}">${+e.rank}</b><span>${esc(e.name)}${me && e.name.toLowerCase() === me ? ' (you)' : ''}<small>${sum ? `${plural(+e.played, 'day')}, best ${n(+e.best)}` : `${e.day ? esc(longDate(e.day)) + ', ' : ''}${+e.rooms === 10 ? 'cracked the vault' : plural(+e.rooms, 'room') + ' cleared'}`}</small></span><b class="num">${n(+e.pts)}</b></li>`).join('')}</ol>`}
     <details><summary>Your nickname on another device</summary>${db.me.key ? `<p>This device plays as <b>${esc(db.me.nick)}</b>. Get a code here, then enter it on the other device.</p>${code ? `<p class="num big">${esc(code)}</p><p class="soft">Works once, for 15 minutes.</p>` : btn('getcode', 'Get a code', 'quiet')}` : ''}<label for="linkc">Have a code from another device?</label><form id="linkf" class="row"><input id="linkc" maxlength="9" placeholder="ABCD-1234" autocapitalize="characters" autocomplete="off"><button class="btn">Link</button></form></details></main>`; },
 
   doors(r) { const st = CONFIG.stages[r.stage]; return `${place(r)}<main>${hud(r)}<h1 class="mid" tabindex="-1">${st.name}</h1><p class="soft">Room ${r.stage + 1} of 10. Pick a door. ${plural(st.need - r.stageCorrect, 'notch').replace('notchs', 'notches')} to go.</p>
-    <div class="doors">${r.doors.map((d, i) => { const p = scoreQuestion(r, d).total, k = CONFIG.notches[d.diff]; return `<button class="door" style="--dc:${DC[d.diff]}" data-a="door" data-v="${i}" aria-label="${CATS[d.cat]}, ${DN[d.diff]}, ${p} points, ${k} ${k > 1 ? 'notches' : 'notch'}">${catIcon(d.cat)}<b>${CATS[d.cat]}</b><i class="knob"></i>${pips(d.diff)}<small style="padding-top:0">${DN[d.diff]}</small><span class="pts">${n(p)}</span><small>${k} ${k > 1 ? 'notches' : 'notch'}</small></button>`; }).join('')}</div>${kit(r)}</main>`; },
+    <div class="doors">${r.doors.map((d, i) => { const p = scoreQuestion(r, d).total, k = CONFIG.notches[d.diff]; return `<div class="way"><button class="door" style="--dc:${DC[d.diff]}" data-a="door" data-v="${i}" aria-label="${CATS[d.cat]}, ${DN[d.diff]}, ${p} points, ${k} ${k > 1 ? 'notches' : 'notch'}"><span class="port">${catIcon(d.cat)}</span><b>${CATS[d.cat]}</b><i class="knob"></i><span class="grade">${DN[d.diff]}${pips(d.diff)}</span><span class="plate"><span class="pts">${n(p)}</span><small>${k} ${k > 1 ? 'notches' : 'notch'}</small></span></button></div>`; }).join('')}</div>${kit(r)}</main>`; },
 
   question(r) { const q = r.q, res = r.result, done = r.phase === 'result', isRisk = r.phase === 'risk' || res?.risk, two = q.opts.length === 2, year = q.hl?.unit === 'year';
     const val = v => year ? v : n(v), unit = year || !q.hl ? '' : q.hl.unit, name = o => year ? (o.t === 'Higher' ? 'Later' : 'Earlier') : o.t;
@@ -96,8 +96,8 @@ const V = {
     <div class="answers ${two ? 'two' : ''}">${opts}</div>${done ? verdict(r) : kit(r, true)}</main>`; },
 
   checkpoint(r) { const k = riskStakes(r), d = r.riskDoor; return `${place(r)}<main>${hud(r)}<h1 class="mid" tabindex="-1">${n(r.unsecured)} points in the bag. Bank them?</h1>
-    <button class="deal sec" data-a="secure"><h2>Secure</h2><p>Bank ${n(k.secure)} now. Your streak carries on.</p></button>
-    <button class="deal rsk" data-a="risk"><h2>Risk It</h2><p>One extra ${DN[d.diff].toLowerCase()} question on ${CATS[d.cat].toLowerCase()}.</p><span class="o"><b>Right</b><span>Bank ${n(k.win)}. That is ${n(k.win - k.secure)} more than Secure.</span><b>Wrong</b><span>${k.keep ? `Lose ${n(r.unsecured - k.keep)}, bank ${n(k.keep)}.` : `Lose all ${n(r.unsecured)}.`} ${r.powers.some(p => p.id === 'secondchance') ? 'Second Chance saves your life and streak.' : `Lose a life and your streak.${r.lives === 1 ? ' This is your last life.' : ''}`}</span></span></button>${kit(r)}</main>`; },
+    <button class="deal sec" data-a="secure">${dealArt('sec')}<h2>Secure</h2><p>Bank ${n(k.secure)} now. Your streak carries on.</p></button>
+    <button class="deal rsk" data-a="risk">${dealArt('rsk')}<h2>Risk It</h2><p>One extra ${DN[d.diff].toLowerCase()} question on ${CATS[d.cat].toLowerCase()}.</p><span class="o"><b>Right</b><span>Bank ${n(k.win)}. That is ${n(k.win - k.secure)} more than Secure.</span><b>Wrong</b><span>${k.keep ? `Lose ${n(r.unsecured - k.keep)}, bank ${n(k.keep)}.` : `Lose all ${n(r.unsecured)}.`} ${r.powers.some(p => p.id === 'secondchance') ? 'Second Chance saves your life and streak.' : `Lose a life and your streak.${r.lives === 1 ? ' This is your last life.' : ''}`}</span></span></button>${kit(r)}</main>`; },
 
   banked(r) { return `<aside class="scene vaultbox">${vault(true)}</aside><main><h1 class="big ok" tabindex="-1">Banked</h1><p class="num big" data-count="${r.result.secured}" data-late="1">${n(r.result.secured)}</p><p class="soft">${n(r.banked)} in total, safe whatever happens next.</p>${btn('next', 'Carry on', 'end')}</main>`; },
 
@@ -105,7 +105,7 @@ const V = {
     return `${place(r)}<main>${hud(r)}<h1 class="mid" tabindex="-1">Pick a power</h1>${r.offer.map((o, i) => card(o, 'take', i, r)).join('')}${btn('skip', 'Take none', 'quiet')}</main>`; },
 
   stage(r) { const st = CONFIG.stages[r.stage + 1]; return `<aside class="scene stagepic">${scene(r.stage + 1)}</aside><main><p class="soft">${CONFIG.stages[r.stage].name} cleared${r.stageMisses ? '' : ' without a mistake'}.${r.healed ? ' You catch your breath: one life restored.' : ''}</p><h1 class="big" tabindex="-1">${st.name}</h1>
-    <div class="path" role="img" aria-label="${r.stage + 1} of 10 rooms cleared">${CONFIG.stages.map((_, i) => `<i class="${i <= r.stage ? 'on' : ''}"></i>`).join('')}</div>
+    <div role="img" aria-label="${r.stage + 1} of 10 rooms cleared">${route(r.stage + 1)}</div>
     <div class="list"><p>Notches to clear<b>${st.need}</b></p><p>Hard or expert doors<b>${st.mix[2] + st.mix[3]}%</b></p><p>Lives<b>${r.lives} of ${CONFIG.maxLives}</b></p><p>Banked<b>${n(r.banked)}</b></p></div>${btn('next', 'Go in', 'end')}</main>`; },
 
   end(r) { const win = r.phase === 'won', rec = !r.daily && r.banked > wasBest; return `<aside class="scene ${win ? 'vaultbox' : 'stagepic'}">${win ? vault(true) : scene(r.stage)}</aside><main><h1 class="big" tabindex="-1">${win ? 'You cracked the Grand Vault' : `Caught in ${CONFIG.stages[r.stage].name.replace('The', 'the')}`}</h1>
@@ -168,10 +168,27 @@ function verdict(r) { const x = r.result, s = x.score; let h, lines = [];
 
 function counts() { if (calm()) return; for (const e of app.querySelectorAll('[data-count]')) { const to = +e.dataset.count, raw = e.dataset.raw, f = v => e.textContent = raw ? Math.round(v) : n(to % 1 ? v.toFixed(1) : Math.round(v)), t0 = performance.now() + (e.dataset.late ? 900 : 0), T = 550; f(0);
   const go = t => { if (!e.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0) / T)); p < 1 ? f(to * (1 - (1 - p) ** 3)) : e.textContent = raw ? to : n(to); if (p < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); } }
+// The page takes on the colour of the room you are in.
+const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+function tint() { const r = db.run, room = ['run', 'how'].includes(view) && r ? sceneColour(Math.min(9, r.stage + (r.phase === 'stage' ? 1 : 0))) : '#3A3470', { look, contrast } = db.set, day = look === 'light', st = root.style;
+  const bg = mix(room, day ? '#F7F4EA' : '#0A0E1A', day ? .87 : .6), ink = day ? '#151B29' : '#F5F2E8', v = { bg, panel: day ? mix(bg, '#FFFFFF', .62) : mix(bg, room, .62), line: mix(bg, ink, day ? .3 : .3), soft: mix(bg, ink, day ? .74 : .74), edge: mix(bg, '#05070F', day ? .2 : .55), room };
+  for (const k in v) contrast && k !== 'room' && k !== 'edge' ? st.removeProperty('--' + k) : st.setProperty('--' + k, v[k]);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', contrast ? (day ? '#ffffff' : '#05070c') : v.bg); }
+
+// Short reactions to what just happened. All of it is skipped when animation is off.
+const mid = e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+const drop = (cls, x, y) => { const c = document.createElement('i'); c.className = cls; c.style.cssText = `left:${x}px;top:${y}px`; document.body.append(c); return c; };
+const FX = {
+  coins(from, to, k) { if (calm() || !from || !to) return; const [x, y] = mid(from), [X, Y] = mid(to); for (let i = 0; i < k; i++) { const c = drop('coin', x, y), dx = (Math.random() - .5) * 190, dy = -30 - Math.random() * 90;
+    c.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: `translate(${dx}px,${dy}px) scale(1.1) rotateY(180deg)`, opacity: 1, offset: .35, easing: 'cubic-bezier(.6,0,.8,.4)' }, { transform: `translate(${X - x}px,${Y - y}px) scale(.5) rotateY(540deg)`, opacity: 1 }], { duration: 620 + i * 38, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => c.remove(); }
+    to.animate([{ transform: 'none' }, { transform: 'scale(1.28)' }, { transform: 'none' }], { duration: 320, delay: 620 }); app.querySelector('.hud .dial')?.animate([{ transform: 'none' }, { transform: 'scale(1.16) rotate(8deg)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); },
+  rain(k) { if (calm()) return; for (let i = 0; i < k; i++) { const c = drop('coin', Math.random() * innerWidth, -30), s = .7 + Math.random() * .8; c.animate([{ transform: `scale(${s})` }, { transform: `translate(${(Math.random() - .5) * 120}px,${innerHeight + 70}px) scale(${s}) rotateY(${900 + Math.random() * 900}deg) rotate(${Math.random() * 90}deg)` }], { duration: 1300 + Math.random() * 1100, delay: 750 + Math.random() * 900, easing: 'cubic-bezier(.4,.1,.8,.7)', fill: 'backwards' }).onfinish = () => c.remove(); } },
+  alarm(lives) { if (calm()) return; const a = drop('alarm', 0, 0); a.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 650 }).onfinish = () => a.remove();
+    app.querySelectorAll('.sbar .mask')[lives]?.animate([{ transform: 'scale(1.7)', opacity: 1 }, { transform: 'translateY(26px) rotate(38deg)', opacity: 0, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 800 }); } };
 let last = '';
 function render(quiet) { const r = db.run; const ph = view === 'run' ? r.phase : view, key = ({ risk: 'question', result: 'question', won: 'end', lost: 'end' })[ph] || ph;
-  app.innerHTML = V[key](r); save(); if (!quiet) { counts(); }
-  const id = key + (ph === 'result' ? 'r' : '') + (r?.answered ?? ''); if (id !== last) { last = id; const v = app.querySelector('.verdict');
+  tint(); app.innerHTML = V[key](r); save(); if (!quiet) { counts(); }
+  const id = key + (ph === 'result' ? 'r' : '') + (r?.answered ?? ''); if (id !== last) { last = id; document.querySelectorAll('.coin').forEach(c => c.remove()); const v = app.querySelector('.verdict');
     if (v) { app.querySelector('.verdict .btn').focus({ preventScroll: true }); v.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); const x = r.result; say.textContent = `${x.ok ? 'Correct' : 'Wrong. The answer is ' + r.q.opts.find(o => o.ok).t}. ${r.q.why}`; }
     else { scrollTo(0, 0); app.querySelector('main')?.scrollTo?.(0, 0); app.querySelector('h1')?.focus({ preventScroll: true }); } } }
 let tt; const toast = t => { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('up'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('up'), 3400); };
@@ -192,10 +209,11 @@ const ACT = {
   async getcode() { try { code = (await call('transfer', { key: db.me.key })).code; render(1); app.querySelector('details').open = true; } catch (e) { toast(sorry(e)); } },
   shareday() { const x = dailyState().done; copy(`Brain Heist Daily, ${longDate(x.day)}: ${n(x.score)} points\n${'█'.repeat(x.rooms)}${'░'.repeat(10 - x.rooms)} ${x.won ? 'cracked the Grand Vault' : plural(x.rooms, 'room') + ' cleared'}`); },
   how() { back = view; view = 'how'; render(); }, settings() { back = view; view = 'settings'; render(); }, back() { view = back; render(); },
-  door(v, el) { if (busy) return; busy = true; SFX.door(); el.classList.add('go'); el.parentNode.classList.add('picked'); setTimeout(() => { busy = false; if (view !== 'run') return; act(['d', +v]); noteSeen(); render(); }, calm() ? 0 : 300); },
-  ans(v) { const r = db.run; if (!act(['a', +v])) return; r.result.ok ? (r.result.risk ? SFX.vault() : SFX.right(r.streak)) : SFX.wrong(); buzz(r.result.ok ? 15 : [40, 40, 60]); render(); },
-  next() { const r = db.run; act(['n']); if (['won', 'lost'].includes(r.phase)) finish(); else if (r.phase === 'stage') SFX.stage(); else SFX.tap(); render(); },
-  secure() { act(['s']); SFX.vault(); render(); }, risk() { act(['r']); noteSeen(); SFX.door(); render(); },
+  door(v, el) { if (busy) return; busy = true; SFX.door(); el.classList.add('go'); el.closest('.doors').classList.add('picked'); setTimeout(() => { busy = false; if (view !== 'run') return; act(['d', +v]); noteSeen(); render(); }, calm() ? 0 : 300); },
+  ans(v) { const r = db.run; if (!act(['a', +v])) return; r.result.ok ? (r.result.risk ? SFX.vault() : SFX.right(r.streak)) : SFX.wrong(); buzz(r.result.ok ? 15 : [40, 40, 60]); render();
+    r.result.ok ? FX.coins(app.querySelector('.ans.right'), app.querySelector(r.result.risk ? '.hud .num' : '.hud .loose'), r.result.risk ? 16 : 5 + 2 * Math.min(5, r.streak)) : FX.alarm(r.result.saved ? 99 : r.lives); },
+  next() { const r = db.run; act(['n']); if (['won', 'lost'].includes(r.phase)) finish(); else if (r.phase === 'stage') SFX.stage(); else SFX.tap(); render(); if (r.phase === 'won') FX.rain(46); },
+  secure() { act(['s']); SFX.vault(); render(); FX.rain(16); }, risk() { act(['r']); noteSeen(); SFX.door(); render(); },
   take(v) { const r = db.run; if (act(['t', +v])) { SFX.power(); if (r.phase === 'stage') SFX.stage(); } else swap = +v; render(); },
   drop(v) { const i = swap; swap = null; act(['t', i, v]); SFX.power(); render(); }, keep() { swap = null; render(); }, skip() { act(['k']); render(); },
   use(v) { if (act(['u', v])) { noteSeen(); SFX.power(); buzz(20); render(1); if (v === 'cleanslate') app.querySelector('h1').focus({ preventScroll: true }); } },
@@ -207,7 +225,7 @@ const copy = async t => { try { await navigator.clipboard.writeText(t); toast('R
 addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) ACT[b.dataset.a]?.(b.dataset.v, b); });
 addEventListener('submit', async e => { e.preventDefault(); if (e.target.id === 'postf') { const v = document.getElementById('nick').value.trim(); if (v) sendScore(v); }
   if (e.target.id === 'linkf') try { const j = await call('link', { code: document.getElementById('linkc').value }); db.me.nick = j.name; db.me.key = j.key; toast(`This device now plays as ${j.name}.`); render(1); } catch (x) { toast(sorry(x)); } });
-addEventListener('change', e => { const k = e.target.dataset.k; if (k) { db.set[k] = e.target.value; applySet(); save(); } });
+addEventListener('change', e => { const k = e.target.dataset.k; if (k) { db.set[k] = e.target.value; applySet(); tint(); save(); } });
 addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || view !== 'run') return; const i = +e.key - 1; if (i >= 0 && i < 4) app.querySelectorAll('.door,.ans,.card,.deal')[i]?.click(); });
 const start = d => { const s = read() || d?.db; if (s) db = { run: s.run?.v === 1 ? s.run : null, other: s.other?.v === 1 ? s.other : null, slot: s.slot || 'main', me: { ...structuredClone(DEF.me), ...s.me }, set: { ...DEF.set, ...s.set } }; if (['won', 'lost'].includes(db.run?.phase)) db.run = null; applySet(); if (d?.view === 'run' && db.run) view = 'run'; else slot('main'); render(); };
 call('health').then(j => { online = j.game === 'brain-heist'; if (online && db.me.pend && db.me.pend.day !== ukDay()) db.me.pend = null; redraw(); }, () => { /* no server: play on without the board */ });
